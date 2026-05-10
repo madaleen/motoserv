@@ -31,13 +31,35 @@
       "expo-router",
       "expo-notifications",
       [
+        "expo-location",
+        {
+          "locationAlwaysPermission": "Aplicația are nevoie de acces la locație în fundal pentru a înregistra km parcurși cu motocicleta.",
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "bluetoothAlwaysPermission": "Aplicația se conectează la motocicletă pentru a porni automat tracking-ul."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "ios": {
             "deploymentTarget": "15.1"
           }
         }
-      ]
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.yourcompany.motoserv",
+          "bundleIdentifier": "com.yourcompany.motoserv"
+        }
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

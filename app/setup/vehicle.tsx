@@ -3,11 +3,12 @@ import {
   StyleSheet, KeyboardAvoidingView, Platform,
   ActivityIndicator, Alert, ScrollView,
 } from 'react-native';
-import { useState } from 'react';
-import { router } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { router, useNavigation } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { Colors, Spacing, Radius, Typography } from '@/constants/theme';
+import { DeviceBridge } from '../modals/bluetooth-scan';
 
 const POPULAR_MAKES = ['BMW', 'Honda', 'Yamaha', 'Kawasaki', 'Suzuki', 'Ducati', 'KTM', 'Triumph'];
 
@@ -18,7 +19,15 @@ export default function VehicleSetupScreen() {
   const [year, setYear] = useState('');
   const [vin, setVin] = useState('');
   const [km, setKm] = useState('');
+  const [btDevice, setBtDevice] = useState<{ id: string, name: string } | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Check for selected device when returning from modal
+  useEffect(() => {
+    if (DeviceBridge.selectedDevice) {
+      setBtDevice(DeviceBridge.selectedDevice);
+    }
+  }, [DeviceBridge.selectedDevice]);
 
   async function saveVehicle() {
     if (!make.trim() || !model.trim()) {
@@ -43,6 +52,7 @@ export default function VehicleSetupScreen() {
           vin: vin.trim().toUpperCase() || null,
           current_km: kmVal,
           km_updated_at: new Date().toISOString(),
+          bluetooth_id: btDevice?.id || null,
         })
         .select()
         .single();
@@ -170,6 +180,28 @@ export default function VehicleSetupScreen() {
               <Text style={s.kmUnit}>km</Text>
             </View>
           </View>
+
+          {/* Bluetooth Link */}
+          <View style={s.field}>
+            <Text style={s.label}>CONEXIUNE INTELIGENTĂ (Opțional)</Text>
+            <TouchableOpacity 
+              style={[s.btCard, btDevice && s.btCardActive]} 
+              onPress={() => router.push('/modals/bluetooth-scan')}
+            >
+              <View style={s.btIcon}>
+                <Text style={{ fontSize: 18 }}>{btDevice ? '✅' : '📡'}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.btTitle}>
+                  {btDevice ? btDevice.name : 'Conectează Bluetooth-ul motocicletei'}
+                </Text>
+                <Text style={s.btSub}>
+                  {btDevice ? 'Tracking-ul va porni automat' : 'Apasă pentru a scana dispozitive'}
+                </Text>
+              </View>
+              {!btDevice && <Text style={s.btAction}>CONECTEAZĂ</Text>}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Actions */}
@@ -237,6 +269,26 @@ const s = StyleSheet.create({
     position: 'absolute', right: 13, top: 13,
     color: Colors.textMuted, fontSize: 13,
   },
+
+  btCard: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 0.5, borderColor: Colors.border,
+    borderRadius: Radius.sm, padding: 12, gap: 12,
+    marginTop: 4,
+  },
+  btCardActive: {
+    borderColor: Colors.blue,
+    backgroundColor: Colors.blueDark,
+  },
+  btIcon: {
+    width: 40, height: 40, borderRadius: 10,
+    backgroundColor: Colors.background,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  btTitle: { color: Colors.text, fontSize: 13, fontWeight: '600' },
+  btSub: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
+  btAction: { color: Colors.blue, fontSize: 10, fontWeight: '700' },
 
   saveBtn: {
     backgroundColor: Colors.blue,

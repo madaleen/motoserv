@@ -35,6 +35,9 @@ export type Vehicle = {
   vin: string;
   current_km: number;
   km_updated_at: string;
+  bluetooth_id?: string;
+  last_calibrated_at?: string;
+  last_calibrated_km?: number;
 };
 
 export type Appointment = {

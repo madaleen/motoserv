@@ -4,9 +4,16 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
+import { TrackingEngine } from '@/lib/tracking-engine';
 
 export default function RootLayout() {
-  const setSession = useStore((s) => s.setSession);
+  const { setSession, vehicle } = useStore();
+
+  useEffect(() => {
+    if (vehicle) {
+      TrackingEngine.init(vehicle.id, vehicle.bluetooth_id || null);
+    }
+  }, [vehicle]);
 
   useEffect(() => {
     // Restore session on app start
@@ -38,6 +45,10 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="modals/receipt"
+          options={{ presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="modals/bluetooth-scan"
           options={{ presentation: 'modal' }}
         />
         <Stack.Screen

@@ -40,6 +40,9 @@ create table vehicles (
   vin             text,
   current_km      int default 0,
   km_updated_at   timestamptz default now(),
+  bluetooth_id    text,
+  last_calibrated_at timestamptz,
+  last_calibrated_km int,
   created_at      timestamptz default now()
 );
 

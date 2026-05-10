@@ -43,6 +43,24 @@ export default function HomeScreen() {
   const nextServiceKm = lastServiceKm + SERVICE_INTERVAL;
   const kmLeft = nextServiceKm - currentKm;
 
+  const needsCalibration = vehicle && (!vehicle.last_calibrated_km || (currentKm - vehicle.last_calibrated_km) > 500);
+
+  async function calibrate() {
+    if (!vehicle) return;
+    const { error } = await supabase
+      .from('vehicles')
+      .update({ 
+        last_calibrated_km: currentKm,
+        last_calibrated_at: new Date().toISOString() 
+      })
+      .eq('id', vehicle.id);
+    
+    if (!error) {
+      // Update local state if needed
+      onRefresh();
+    }
+  }
+
   return (
     <ScrollView
       style={s.container}
@@ -56,6 +74,26 @@ export default function HomeScreen() {
         <Text style={s.headerSub}>MOTOSERV</Text>
         <Text style={s.headerTitle}>{workshop?.name ?? 'Dashboard'}</Text>
       </View>
+
+      {/* Calibration Alert */}
+      {needsCalibration && (
+        <View style={s.calibAlert}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.calibTitle}>Verifică bordul</Text>
+            <Text style={s.calibSub}>
+              App arată {currentKm.toLocaleString('ro-RO')} km. Corespunde cu bordul?
+            </Text>
+          </View>
+          <View style={s.calibActions}>
+            <TouchableOpacity style={s.calibBtnNo} onPress={() => router.push('/modals/km-update')}>
+              <Text style={s.calibBtnNoText}>Nu</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.calibBtnYes} onPress={calibrate}>
+              <Text style={s.calibBtnYesText}>Da</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {/* Bike card */}
       <View style={s.bikeCard}>
@@ -161,6 +199,27 @@ const s = StyleSheet.create({
     padding: Spacing.lg,
     borderWidth: 0.5, borderColor: Colors.border,
   },
+  calibAlert: {
+    margin: Spacing.lg, marginBottom: 0,
+    backgroundColor: Colors.blueDark,
+    borderWidth: 0.5, borderColor: Colors.blueBorder,
+    borderRadius: Radius.md, padding: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+  },
+  calibTitle: { color: Colors.blue, fontSize: 13, fontWeight: '700' },
+  calibSub: { color: '#fff', fontSize: 11, marginTop: 2, opacity: 0.8 },
+  calibActions: { flexDirection: 'row', gap: 8 },
+  calibBtnNo: {
+    paddingHorizontal: 12, paddingVertical: 6,
+    borderRadius: 6, borderWidth: 0.5, borderColor: Colors.blueBorder,
+  },
+  calibBtnNoText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
+  calibBtnYes: {
+    paddingHorizontal: 12, paddingVertical: 6,
+    borderRadius: 6, backgroundColor: Colors.blue,
+  },
+  calibBtnYesText: { color: '#fff', fontSize: 11, fontWeight: '600' },
+
   bikeTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.lg },
   bikeName: { ...Typography.h3 },
   bikeYear: { color: Colors.blue, fontSize: 11, marginTop: 2, fontWeight: '500' },
