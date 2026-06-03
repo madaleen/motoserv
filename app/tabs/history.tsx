@@ -1,7 +1,4 @@
-import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, RefreshControl,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { supabase, Appointment } from '@/lib/supabase';
@@ -38,9 +35,12 @@ export default function HistoryScreen() {
 
   function getStatusStyle(status: string) {
     switch (status) {
-      case 'paid': return { bg: Colors.successBg, color: Colors.success, label: 'PLĂTIT' };
-      case 'unpaid': return { bg: Colors.urgentBg, color: Colors.urgent, label: 'NEPLĂTIT' };
-      default: return { bg: Colors.surface, color: Colors.textSecondary, label: status.toUpperCase() };
+      case 'paid':
+        return { bg: Colors.successBg, color: Colors.success, label: 'PLĂTIT' };
+      case 'unpaid':
+        return { bg: Colors.urgentBg, color: Colors.urgent, label: 'NEPLĂTIT' };
+      default:
+        return { bg: Colors.surface, color: Colors.textSecondary, label: status.toUpperCase() };
     }
   }
 
@@ -65,45 +65,51 @@ export default function HistoryScreen() {
         <Text style={s.subtitle}>{appointments.length} înregistrări</Text>
       </View>
 
-      {Object.keys(grouped).sort((a, b) => Number(b) - Number(a)).map((year) => (
-        <View key={year}>
-          <Text style={s.yearLabel}>{year}</Text>
-          {grouped[year].map((appt) => {
-            const st = getStatusStyle(appt.payment_status);
-            return (
-              <View key={appt.id} style={s.card}>
-                <View style={s.cardTop}>
-                  <View style={s.cardLeft}>
-                    <Text style={s.cardName}>{appt.service_type}</Text>
-                    <Text style={s.cardDate}>
-                      {format(new Date(appt.scheduled_at), 'd MMM yyyy', { locale: ro })}
-                    </Text>
-                    <Text style={s.cardKm}>la {appt.km_at_service.toLocaleString('ro-RO')} km</Text>
-                  </View>
-                  <View style={s.cardRight}>
-                    <Text style={s.cardPrice}>{appt.price} lei</Text>
-                    <View style={[s.badge, { backgroundColor: st.bg }]}>
-                      <Text style={[s.badgeText, { color: st.color }]}>{st.label}</Text>
+      {Object.keys(grouped)
+        .sort((a, b) => Number(b) - Number(a))
+        .map((year) => (
+          <View key={year}>
+            <Text style={s.yearLabel}>{year}</Text>
+            {grouped[year].map((appt) => {
+              const st = getStatusStyle(appt.payment_status);
+              return (
+                <View key={appt.id} style={s.card}>
+                  <View style={s.cardTop}>
+                    <View style={s.cardLeft}>
+                      <Text style={s.cardName}>{appt.service_type}</Text>
+                      <Text style={s.cardDate}>
+                        {format(new Date(appt.scheduled_at), 'd MMM yyyy', { locale: ro })}
+                      </Text>
+                      <Text style={s.cardKm}>
+                        la {appt.km_at_service.toLocaleString('ro-RO')} km
+                      </Text>
                     </View>
-                    <TouchableOpacity
-                      style={s.receiptBtn}
-                      onPress={() => router.push({
-                        pathname: '/modals/receipt',
-                        params: { appointmentId: appt.id },
-                      })}
-                    >
-                      <Text style={s.receiptBtnText}>Chitanță →</Text>
-                    </TouchableOpacity>
+                    <View style={s.cardRight}>
+                      <Text style={s.cardPrice}>{appt.price} lei</Text>
+                      <View style={[s.badge, { backgroundColor: st.bg }]}>
+                        <Text style={[s.badgeText, { color: st.color }]}>{st.label}</Text>
+                      </View>
+                      <TouchableOpacity
+                        style={s.receiptBtn}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/modals/receipt',
+                            params: { appointmentId: appt.id },
+                          })
+                        }
+                      >
+                        <Text style={s.receiptBtnText}>Chitanță →</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
+                  {appt.technician && (
+                    <Text style={s.technician}>Tehnician: {appt.technician}</Text>
+                  )}
                 </View>
-                {appt.technician && (
-                  <Text style={s.technician}>Tehnician: {appt.technician}</Text>
-                )}
-              </View>
-            );
-          })}
-        </View>
-      ))}
+              );
+            })}
+          </View>
+        ))}
 
       {appointments.length === 0 && (
         <View style={s.empty}>
@@ -115,41 +121,52 @@ export default function HistoryScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  content: { paddingBottom: 40 },
-  header: {
-    paddingTop: 60, paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.lg, backgroundColor: '#111',
-    borderBottomWidth: 0.5, borderBottomColor: Colors.border,
-  },
-  title: { ...Typography.h2 },
-  subtitle: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
-
-  yearLabel: {
-    ...Typography.label,
-    marginHorizontal: Spacing.xl, marginTop: Spacing.lg, marginBottom: Spacing.sm,
-  },
-  card: {
-    marginHorizontal: Spacing.lg, marginBottom: Spacing.sm,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md, padding: Spacing.md,
-    borderWidth: 0.5, borderColor: Colors.border,
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  cardLeft: { flex: 1 },
-  cardName: { ...Typography.body, fontWeight: '500' },
-  cardDate: { color: Colors.textMuted, fontSize: 10, marginTop: 3 },
-  cardKm: { color: Colors.textMuted, fontSize: 9, marginTop: 2 },
-  cardRight: { alignItems: 'flex-end', gap: 5 },
-  cardPrice: { color: Colors.text, fontSize: 13, fontWeight: '600' },
   badge: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3 },
   badgeText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-  receiptBtn: {
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
-    borderRadius: 5, paddingHorizontal: 8, paddingVertical: 3,
+  card: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    marginBottom: Spacing.sm,
+    marginHorizontal: Spacing.lg,
+    padding: Spacing.md,
   },
-  receiptBtnText: { color: Colors.blue, fontSize: 9 },
-  technician: { color: Colors.textMuted, fontSize: 9, marginTop: 8 },
+  cardDate: { color: Colors.textMuted, fontSize: 10, marginTop: 3 },
+  cardKm: { color: Colors.textMuted, fontSize: 9, marginTop: 2 },
+
+  cardLeft: { flex: 1 },
+  cardName: { ...Typography.body, fontWeight: '500' },
+  cardPrice: { color: Colors.text, fontSize: 13, fontWeight: '600' },
+  cardRight: { alignItems: 'flex-end', gap: 5 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
+  container: { backgroundColor: Colors.background, flex: 1 },
+  content: { paddingBottom: 40 },
   empty: { alignItems: 'center', marginTop: 80 },
   emptyText: { color: Colors.textMuted, fontSize: 13 },
+  header: {
+    backgroundColor: '#111',
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 0.5,
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: 60,
+  },
+  receiptBtn: {
+    borderColor: Colors.blueBorder,
+    borderRadius: 5,
+    borderWidth: 0.5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  receiptBtnText: { color: Colors.blue, fontSize: 9 },
+  subtitle: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
+  technician: { color: Colors.textMuted, fontSize: 9, marginTop: 8 },
+  title: { ...Typography.h2 },
+  yearLabel: {
+    ...Typography.label,
+    marginBottom: Spacing.sm,
+    marginHorizontal: Spacing.xl,
+    marginTop: Spacing.lg,
+  },
 });

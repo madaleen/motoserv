@@ -1,7 +1,13 @@
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform,
-  ActivityIndicator, Alert,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useState } from 'react';
 import { router } from 'expo-router';
@@ -94,9 +100,11 @@ export default function KmUpdateModal() {
         onPress={saveKm}
         disabled={loading}
       >
-        {loading
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={s.confirmBtnText}>Salvează și recalculează</Text>}
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={s.confirmBtnText}>Salvează și recalculează</Text>
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity style={s.skipBtn} onPress={() => router.back()}>
@@ -107,56 +115,82 @@ export default function KmUpdateModal() {
 }
 
 const s = StyleSheet.create({
+  btnDisabled: { opacity: 0.6 },
+  confirmBtn: {
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    marginBottom: 10,
+    padding: 14,
+  },
+  confirmBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   container: {
-    flex: 1, backgroundColor: Colors.surface,
-    padding: Spacing.xl, paddingTop: Spacing.md,
+    backgroundColor: Colors.surface,
+    flex: 1,
+    padding: Spacing.xl,
+    paddingTop: Spacing.md,
   },
   handle: {
-    width: 36, height: 4, borderRadius: 2,
+    alignSelf: 'center',
     backgroundColor: Colors.border,
-    alignSelf: 'center', marginBottom: Spacing.xl,
+    borderRadius: 2,
+    height: 4,
+    marginBottom: Spacing.xl,
+    width: 36,
   },
-  iconWrap: { alignItems: 'center', marginBottom: Spacing.lg },
+
   icon: {
-    width: 52, height: 52, borderRadius: 14,
-    backgroundColor: Colors.blueDark, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
+    alignItems: 'center',
+    backgroundColor: Colors.blueDark,
+    borderColor: Colors.blueBorder,
+    borderRadius: 14,
+    borderWidth: 0.5,
+    height: 52,
+    justifyContent: 'center',
+    width: 52,
   },
-  iconText: { fontSize: 24, color: Colors.blue },
-
-  title: { ...Typography.h2, textAlign: 'center', marginBottom: 8 },
-  sub: {
-    color: Colors.textSecondary, fontSize: 13,
-    textAlign: 'center', lineHeight: 20, marginBottom: 20,
-  },
-  lastUpdate: { color: Colors.textMuted, fontSize: 11, textAlign: 'center' },
-  lastVal: { color: Colors.textMuted, fontSize: 11, textAlign: 'center', marginBottom: 24 },
-
-  inputWrap: { position: 'relative', marginBottom: Spacing.lg },
-  inputLabel: { ...Typography.label, marginBottom: 8 },
+  iconText: { color: Colors.blue, fontSize: 24 },
+  iconWrap: { alignItems: 'center', marginBottom: Spacing.lg },
   input: {
     backgroundColor: Colors.background,
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
-    borderRadius: Radius.sm, padding: 16,
-    color: Colors.text, fontSize: 28, fontWeight: '700',
+    borderColor: Colors.blueBorder,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    color: Colors.text,
+    fontSize: 28,
+    fontWeight: '700',
+    padding: 16,
     textAlign: 'center',
   },
+
+  inputLabel: { ...Typography.label, marginBottom: 8 },
   inputUnit: {
-    position: 'absolute', right: 16, bottom: 18,
-    color: Colors.textMuted, fontSize: 13,
+    bottom: 18,
+    color: Colors.textMuted,
+    fontSize: 13,
+    position: 'absolute',
+    right: 16,
   },
+  inputWrap: { marginBottom: Spacing.lg, position: 'relative' },
+  lastUpdate: { color: Colors.textMuted, fontSize: 11, textAlign: 'center' },
 
-  confirmBtn: {
-    backgroundColor: Colors.blue, borderRadius: Radius.sm,
-    padding: 14, alignItems: 'center', marginBottom: 10,
-  },
-  btnDisabled: { opacity: 0.6 },
-  confirmBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-
+  lastVal: { color: Colors.textMuted, fontSize: 11, marginBottom: 24, textAlign: 'center' },
   skipBtn: {
+    alignItems: 'center',
     backgroundColor: Colors.surface,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, padding: 13, alignItems: 'center',
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    padding: 13,
   },
   skipBtnText: { color: Colors.textSecondary, fontSize: 13 },
+
+  sub: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  title: { ...Typography.h2, marginBottom: 8, textAlign: 'center' },
 });

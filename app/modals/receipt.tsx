@@ -1,6 +1,11 @@
 import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, ActivityIndicator, Alert,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -19,7 +24,9 @@ export default function ReceiptModal() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
 
-  useEffect(() => { fetchAppointment(); }, [appointmentId]);
+  useEffect(() => {
+    fetchAppointment();
+  }, [appointmentId]);
 
   async function fetchAppointment() {
     if (!appointmentId) return;
@@ -190,7 +197,10 @@ export default function ReceiptModal() {
           <Row label="Model" value={`${vehicle?.make ?? ''} ${vehicle?.model ?? ''}`} />
           <Row label="An fabricație" value={vehicle?.year?.toString() ?? '—'} />
           <Row label="VIN" value={vehicle?.vin ?? '—'} />
-          <Row label="Km la service" value={`${appt.km_at_service?.toLocaleString('ro-RO') ?? '—'} km`} />
+          <Row
+            label="Km la service"
+            value={`${appt.km_at_service?.toLocaleString('ro-RO') ?? '—'} km`}
+          />
         </View>
 
         <View style={s.divider} />
@@ -222,9 +232,7 @@ export default function ReceiptModal() {
           <Text style={s.totalValue}>{appt.price} lei</Text>
         </View>
 
-        <Text style={s.footer}>
-          Document generat electronic · Nu necesită semnătură
-        </Text>
+        <Text style={s.footer}>Document generat electronic · Nu necesită semnătură</Text>
 
         {/* Actions */}
         <TouchableOpacity
@@ -232,17 +240,15 @@ export default function ReceiptModal() {
           onPress={exportPdf}
           disabled={exporting}
         >
-          {exporting
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={s.downloadBtnText}>⬇  Exportă PDF</Text>}
+          {exporting ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={s.downloadBtnText}>⬇ Exportă PDF</Text>
+          )}
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={s.printBtn}
-          onPress={printReceipt}
-          disabled={exporting}
-        >
-          <Text style={s.printBtnText}>🖨  Printează</Text>
+        <TouchableOpacity style={s.printBtn} onPress={printReceipt} disabled={exporting}>
+          <Text style={s.printBtnText}>🖨 Printează</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={s.closeBtn} onPress={() => router.back()}>
@@ -263,72 +269,99 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const r = StyleSheet.create({
-  row: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: Colors.border,
-  },
   label: { color: Colors.textSecondary, fontSize: 12 },
-  value: { color: Colors.text, fontSize: 12, fontWeight: '500', flex: 1, textAlign: 'right' },
+  row: {
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 0.5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+  },
+  value: { color: Colors.text, flex: 1, fontSize: 12, fontWeight: '500', textAlign: 'right' },
 });
 
 const s = StyleSheet.create({
-  container: {
-    flex: 1, backgroundColor: Colors.surface,
-  },
-  loadingContainer: {
-    flex: 1, backgroundColor: Colors.surface,
-    alignItems: 'center', justifyContent: 'center', gap: 12,
-  },
-  handle: {
-    width: 36, height: 4, borderRadius: 2,
-    backgroundColor: Colors.border,
-    alignSelf: 'center', marginTop: 12, marginBottom: 4,
-  },
-  scroll: { padding: Spacing.xl, paddingBottom: 40 },
-
-  header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    paddingBottom: Spacing.lg, borderBottomWidth: 1, borderBottomColor: Colors.border,
-    marginBottom: Spacing.lg,
-  },
   brand: { color: Colors.text, fontSize: 16, fontWeight: '800', letterSpacing: 2 },
   brandSub: { color: Colors.textMuted, fontSize: 10, letterSpacing: 0.5, marginTop: 2 },
-  headerRight: { alignItems: 'flex-end', gap: 4 },
-  paidBadge: {
-    backgroundColor: Colors.successBg, borderRadius: 5,
-    paddingHorizontal: 8, paddingVertical: 3,
+  closeBtn: { alignItems: 'center', padding: 13 },
+  closeBtnText: { color: Colors.textMuted, fontSize: 13 },
+
+  container: {
+    backgroundColor: Colors.surface,
+    flex: 1,
   },
-  paidBadgeText: { color: Colors.success, fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-  receiptNum: { color: Colors.textMuted, fontSize: 10 },
-
-  section: { marginBottom: Spacing.lg },
-  sectionTitle: { ...Typography.label, marginBottom: 10 },
-  description: { color: Colors.textSecondary, fontSize: 11, marginTop: 6, lineHeight: 16 },
-
-  divider: { height: 0.5, backgroundColor: Colors.border, marginBottom: Spacing.lg },
-
-  totalRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingVertical: Spacing.md, marginBottom: 8,
-  },
-  totalLabel: { color: Colors.text, fontSize: 16, fontWeight: '700' },
-  totalValue: { color: Colors.blue, fontSize: 24, fontWeight: '800' },
-
-  footer: { color: Colors.textMuted, fontSize: 9, textAlign: 'center', marginBottom: 24 },
-
+  description: { color: Colors.textSecondary, fontSize: 11, lineHeight: 16, marginTop: 6 },
+  divider: { backgroundColor: Colors.border, height: 0.5, marginBottom: Spacing.lg },
   downloadBtn: {
-    backgroundColor: Colors.blue, borderRadius: Radius.sm,
-    padding: 14, alignItems: 'center', marginBottom: 10,
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    marginBottom: 10,
+    padding: 14,
   },
   downloadBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  footer: { color: Colors.textMuted, fontSize: 9, marginBottom: 24, textAlign: 'center' },
+  handle: {
+    alignSelf: 'center',
+    backgroundColor: Colors.border,
+    borderRadius: 2,
+    height: 4,
+    marginBottom: 4,
+    marginTop: 12,
+    width: 36,
+  },
 
+  header: {
+    alignItems: 'flex-start',
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.lg,
+    paddingBottom: Spacing.lg,
+  },
+  headerRight: { alignItems: 'flex-end', gap: 4 },
+  loadingContainer: {
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    flex: 1,
+    gap: 12,
+    justifyContent: 'center',
+  },
+
+  paidBadge: {
+    backgroundColor: Colors.successBg,
+    borderRadius: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+
+  paidBadgeText: { color: Colors.success, fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
   printBtn: {
+    alignItems: 'center',
     backgroundColor: Colors.surfaceElevated,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, padding: 13, alignItems: 'center', marginBottom: 10,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    marginBottom: 10,
+    padding: 13,
   },
   printBtnText: { color: Colors.text, fontSize: 13 },
 
-  closeBtn: { padding: 13, alignItems: 'center' },
-  closeBtnText: { color: Colors.textMuted, fontSize: 13 },
+  receiptNum: { color: Colors.textMuted, fontSize: 10 },
+
+  scroll: { padding: Spacing.xl, paddingBottom: 40 },
+  section: { marginBottom: Spacing.lg },
+
+  sectionTitle: { ...Typography.label, marginBottom: 10 },
+  totalLabel: { color: Colors.text, fontSize: 16, fontWeight: '700' },
+
+  totalRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+    paddingVertical: Spacing.md,
+  },
+  totalValue: { color: Colors.blue, fontSize: 24, fontWeight: '800' },
 });

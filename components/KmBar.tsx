@@ -15,11 +15,7 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
   const remaining = nextServiceKm - currentKm;
 
   const isWarning = remaining <= 1000;
-  const barColor = remaining <= 0
-    ? Colors.urgent
-    : isWarning
-    ? Colors.warning
-    : Colors.blue;
+  const barColor = remaining <= 0 ? Colors.urgent : isWarning ? Colors.warning : Colors.blue;
 
   return (
     <View style={s.wrap}>
@@ -51,8 +47,15 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
       </View>
 
       {isWarning && (
-        <View style={[s.alert, { backgroundColor: remaining <= 0 ? Colors.urgentBg : Colors.warningBg }]}>
-          <View style={[s.dot, { backgroundColor: remaining <= 0 ? Colors.urgent : Colors.warning }]} />
+        <View
+          style={[
+            s.alert,
+            { backgroundColor: remaining <= 0 ? Colors.urgentBg : Colors.warningBg },
+          ]}
+        >
+          <View
+            style={[s.dot, { backgroundColor: remaining <= 0 ? Colors.urgent : Colors.warning }]}
+          />
           <Text style={[s.alertText, { color: remaining <= 0 ? Colors.urgent : Colors.warning }]}>
             {remaining <= 0
               ? 'Service depășit cu ' + Math.abs(remaining).toLocaleString('ro-RO') + ' km'
@@ -65,39 +68,54 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
 }
 
 const s = StyleSheet.create({
-  wrap: {
-    marginHorizontal: Spacing.lg, marginBottom: Spacing.lg,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md, padding: Spacing.md,
-    borderWidth: 0.5, borderColor: Colors.border,
+  alert: {
+    alignItems: 'center',
+    borderRadius: 8,
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+    padding: 8,
   },
-  top: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'flex-end', marginBottom: 12,
-  },
-  km: { color: Colors.text, fontSize: 22, fontWeight: '700' },
-  kmUnit: { color: Colors.textMuted, fontSize: 13, fontWeight: '400' },
-  sub: { color: Colors.textMuted, fontSize: 10, marginTop: 2 },
+  alertText: { fontSize: 10 },
+  dot: { borderRadius: 3, height: 6, width: 6 },
   editBtn: {
     backgroundColor: Colors.blueDark,
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
-    borderRadius: 7, paddingHorizontal: 10, paddingVertical: 5,
+    borderColor: Colors.blueBorder,
+    borderRadius: 7,
+    borderWidth: 0.5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   editBtnText: { color: Colors.blue, fontSize: 10, fontWeight: '600' },
+  fill: { borderRadius: 4, height: '100%' },
+  km: { color: Colors.text, fontSize: 22, fontWeight: '700' },
 
-  track: {
-    backgroundColor: Colors.surfaceElevated,
-    borderRadius: 4, height: 6, overflow: 'hidden', marginBottom: 8,
-  },
-  fill: { height: '100%', borderRadius: 4 },
-
-  labels: { flexDirection: 'row', justifyContent: 'space-between' },
+  kmUnit: { color: Colors.textMuted, fontSize: 13, fontWeight: '400' },
   labelText: { color: Colors.textMuted, fontSize: 9 },
 
-  alert: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginTop: 10, borderRadius: 8, padding: 8,
+  labels: { flexDirection: 'row', justifyContent: 'space-between' },
+  sub: { color: Colors.textMuted, fontSize: 10, marginTop: 2 },
+
+  top: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  alertText: { fontSize: 10 },
+  track: {
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: 4,
+    height: 6,
+    marginBottom: 8,
+    overflow: 'hidden',
+  },
+  wrap: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    marginBottom: Spacing.lg,
+    marginHorizontal: Spacing.lg,
+    padding: Spacing.md,
+  },
 });

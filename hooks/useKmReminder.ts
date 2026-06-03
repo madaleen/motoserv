@@ -62,7 +62,7 @@ export function useKmReminder(enabled = true) {
           text: 'Mai târziu',
           style: 'cancel',
         },
-      ]
+      ],
     );
   }
 }

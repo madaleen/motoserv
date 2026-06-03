@@ -1,0 +1,158 @@
+import { Translations } from './ro';
+
+const de: Translations = {
+  // Common
+  save: 'Speichern',
+  cancel: 'Abbrechen',
+  back: 'Zurück',
+  continue: 'Weiter',
+  loading: 'Laden...',
+  error: 'Fehler',
+  success: 'Erfolg',
+  yes: 'Ja',
+  no: 'Nein',
+  ok: 'OK',
+
+  // Auth
+  authWelcome: 'Willkommen',
+  authEmailPrompt: 'Gib deine E-Mail ein, um zu beginnen',
+  authEmailPlaceholder: 'email@beispiel.de',
+  authContinue: 'Weiter',
+  authOrSocial: 'oder fortfahren mit',
+  authLoginTitle: 'Willkommen zurück',
+  authLoginDesc: 'Gib dein Passwort ein',
+  authPasswordPlaceholder: 'Dein Passwort',
+  authLogin: 'Anmelden',
+  authForgot: 'Passwort vergessen',
+  authRegisterTitle: 'Konto erstellen',
+  authRegisterDesc: 'Wähle ein Passwort für dein Konto',
+  authRegisterNamePlaceholder: 'Dein vollständiger Name',
+  authRegisterPasswordPlaceholder: 'Passwort wählen (min. 6 Zeichen)',
+  authRegister: 'Konto erstellen',
+  authTerms: 'Mit der Registrierung akzeptierst du die',
+  authTermsLink: 'Nutzungsbedingungen',
+  authResetTitle: 'Passwort zurücksetzen',
+  authResetDesc: 'Prüfe deine E-Mail für den Reset-Link',
+  authResetSent: 'Reset-E-Mail gesendet!',
+  authResetSentDesc: 'Prüfe deinen Posteingang (und Spam-Ordner)',
+  authBackToLogin: '← Zurück zur Anmeldung',
+
+  // Home / Dashboard
+  dashboard: 'Dashboard',
+  rideActive: 'Fahrt aktiv',
+  rideConnected: 'Verbunden',
+  rideMonitoring: 'BT-Überwachung',
+  rideKmDone: 'km gefahren',
+  rideSearching: 'Motorrad wird automatisch gesucht',
+  rideStop: 'STOP',
+  checkDashboard: 'Dashboard prüfen',
+  checkDashboardDesc: 'App zeigt {km} km. Stimmt das mit dem Dashboard überein?',
+  noBike: 'Kein Motorrad',
+  kmTotal: 'KM gesamt',
+  kmToService: 'KM bis Service',
+  nextService: 'Nächster Service',
+  nextAppointment: 'NÄCHSTER TERMIN',
+  bookService: '+ Service buchen',
+  quickActions: 'SCHNELLAKTIONEN',
+  serviceHistory: 'Service-Historie',
+  serviceHistoryDesc: 'Alle Services',
+  partsStatus: 'Teilestatus',
+  partsStatusDesc: 'Warnungen & Intervalle',
+
+  // Vehicle setup
+  addMotorcycle: 'Motorrad hinzufügen',
+  addMotorcycleDesc: 'Gib die Daten deines Motorrads ein, um dein Erlebnis zu personalisieren.',
+  popularBrand: 'BELIEBTE MARKE',
+  brand: 'MARKE',
+  year: 'JAHR',
+  model: 'MODELL',
+  vinOptional: 'FIN-NUMMER (optional)',
+  currentKmOnDash: 'AKTUELLE KM AUF DEM TACHO',
+  smartConnection: 'SMART-VERBINDUNG (Optional)',
+  connectBt: 'Motorrad-Bluetooth verbinden',
+  btAutoTrack: 'Tracking startet automatisch',
+  btScanPrompt: 'Tippen zum Scannen',
+  connect: 'VERBINDEN',
+  saveAndContinue: 'Speichern und weiter →',
+  addLater: 'Später hinzufügen',
+
+  // KM Update modal
+  kmQuestion: 'Wie viele km hast du?',
+  kmUpdateDesc: 'Aktualisiere den Tacho, um die\nErsatzteile-Intervalle neu zu berechnen.',
+  lastUpdate: 'Letzte Aktualisierung',
+  previousValue: 'Vorheriger Wert',
+  saveAndRecalculate: 'Speichern und neu berechnen',
+  remindLater: 'Später erinnern',
+  kmInvalid: 'Ungültige km',
+  kmInvalidDesc: 'Gib einen Wert ein, der größer als der aktuelle ist.',
+
+  // Bluetooth scan
+  searchMotorcycle: 'Motorrad suchen',
+  searchMotorcycleDesc: 'Stelle sicher, dass die Zündung an ist.',
+  btPermDenied: 'Bluetooth-Berechtigungen verweigert',
+  btNotAvailable:
+    'Bluetooth ist in Expo Go nicht verfügbar. Verwende einen Development Build oder Simulator.',
+  btSearching: 'Suche nach Geräten...',
+  btNativeRequired: 'Bluetooth benötigt einen nativen Build.',
+  btNotFound: 'Kein Motorrad gefunden.',
+  btSelect: 'Auswählen',
+  btRetry: 'Erneut versuchen',
+  btScanAgain: 'Erneut scannen',
+
+  // Profile
+  myProfile: 'Mein Profil',
+  myMotorcycle: 'MEIN MOTORRAD',
+  brandModel: 'Marke / Modell',
+  manufacturingYear: 'Baujahr',
+  currentKm: 'Aktuelle KM',
+  updated: 'Aktualisiert',
+  updateKm: '✏️ KM aktualisieren',
+  noMotorcycleAdded: 'Kein Motorrad hinzugefügt',
+  addMotorcycleBtn: '+ Motorrad hinzufügen',
+  myWorkshop: 'MEINE WERKSTATT',
+  workshopName: 'Name',
+  address: 'Adresse',
+  phone: 'Telefon',
+  email: 'E-Mail',
+  btAndTracking: 'BLUETOOTH & TRACKING',
+  btSearchingStatus: 'Suche...',
+  btChangeDevice: 'Gerät wechseln',
+  btDisconnect: 'Trennen',
+  btDisconnectTitle: 'Bluetooth trennen',
+  btDisconnectDesc: 'Automatisches Tracking wird deaktiviert.',
+  btConnectTitle: 'Bluetooth verbinden',
+  btConnectDesc: 'Automatisches KM-Tracking aktivieren',
+  notifications: 'BENACHRICHTIGUNGEN',
+  notifAppointments: 'Terminbenachrichtigungen',
+  notifAppointmentsDesc: 'Bestätigung und Erinnerung 24h vorher',
+  notifKmReminder: 'KM-Erinnerung',
+  notifKmReminderDesc: 'Alle 14 Tage',
+  account: 'KONTO',
+  terms: 'Nutzungsbedingungen',
+  privacy: 'Datenschutzrichtlinie',
+  appVersion: 'App-Version',
+  signOut: 'Abmelden',
+  signOutConfirm: 'Bist du sicher, dass du dich abmelden möchtest?',
+  signOutBtn: 'Abmelden',
+  buildInfo: 'MotoServ · Motorrad-Service-Plattform',
+
+  // Language
+  language: 'SPRACHE',
+  languageSelect: 'Sprache auswählen',
+
+  // Appointments
+  appointments: 'Termine',
+  noAppointments: 'Keine Termine',
+
+  // History
+  history: 'Historie',
+
+  // Parts
+  parts: 'Teile',
+
+  // Data
+  incompleteData: 'Unvollständige Daten',
+  brandModelRequired: 'Marke und Modell sind erforderlich.',
+};
+
+export default de;

@@ -1,7 +1,4 @@
-import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, RefreshControl,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { supabase, PartLog } from '@/lib/supabase';
@@ -42,7 +39,8 @@ export default function PartsScreen() {
     // For each default part, find the latest log entry or use defaults
     const display: PartDisplay[] = DEFAULT_PARTS.map((cfg) => {
       const latestLog = logs?.find((l: PartLog) => l.part_name === cfg.name);
-      const replacedAtKm = latestLog?.replaced_at_km ?? (currentKm - Math.floor(Math.random() * cfg.intervalKm * 0.5));
+      const replacedAtKm =
+        latestLog?.replaced_at_km ?? currentKm - Math.floor(Math.random() * cfg.intervalKm * 0.5);
       const intervalKm = latestLog?.interval_km ?? cfg.intervalKm;
       const nextKm = replacedAtKm + intervalKm;
       const remaining = nextKm - currentKm;
@@ -80,10 +78,19 @@ export default function PartsScreen() {
 
   function getStatusColors(status: PartStatus) {
     switch (status) {
-      case 'urgent':  return { fill: Colors.urgent,  bg: Colors.urgentBg,  text: 'URGENT',   border: '#7f1f1f' };
-      case 'warning': return { fill: Colors.warning, bg: Colors.warningBg, text: 'ATENȚIE',  border: '#6b4000' };
-      case 'soon':    return { fill: Colors.blue,    bg: Colors.blueDark,  text: 'ÎN CURÂND', border: Colors.blueBorder };
-      default:        return { fill: Colors.success, bg: Colors.successBg, text: 'OK',       border: '#1a5c38' };
+      case 'urgent':
+        return { fill: Colors.urgent, bg: Colors.urgentBg, text: 'URGENT', border: '#7f1f1f' };
+      case 'warning':
+        return { fill: Colors.warning, bg: Colors.warningBg, text: 'ATENȚIE', border: '#6b4000' };
+      case 'soon':
+        return {
+          fill: Colors.blue,
+          bg: Colors.blueDark,
+          text: 'ÎN CURÂND',
+          border: Colors.blueBorder,
+        };
+      default:
+        return { fill: Colors.success, bg: Colors.successBg, text: 'OK', border: '#1a5c38' };
     }
   }
 
@@ -97,10 +104,7 @@ export default function PartsScreen() {
     >
       <View style={s.header}>
         <Text style={s.title}>Stare piese</Text>
-        <TouchableOpacity
-          style={s.updateKmBtn}
-          onPress={() => router.push('/modals/km-update')}
-        >
+        <TouchableOpacity style={s.updateKmBtn} onPress={() => router.push('/modals/km-update')}>
           <Text style={s.updateKmBtnText}>+ Actualizează km</Text>
         </TouchableOpacity>
       </View>
@@ -164,55 +168,86 @@ export default function PartsScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  content: { paddingBottom: 40 },
-  header: {
-    paddingTop: 60, paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.lg, backgroundColor: '#111',
-    borderBottomWidth: 0.5, borderBottomColor: Colors.border,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end',
-  },
-  title: { ...Typography.h2 },
-  updateKmBtn: {
-    backgroundColor: Colors.blueDark,
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
-    borderRadius: Radius.sm, paddingHorizontal: 12, paddingVertical: 6,
-  },
-  updateKmBtnText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
-
-  chips: {
-    flexDirection: 'row', gap: 8,
-    padding: Spacing.lg,
-  },
-  chip: {
-    flex: 1, backgroundColor: Colors.surface,
-    borderRadius: Radius.sm, padding: 10,
-    alignItems: 'center', borderWidth: 0.5, borderColor: Colors.border,
-  },
-  chipVal: { color: Colors.text, fontSize: 14, fontWeight: '600' },
-  chipLbl: { color: Colors.textMuted, fontSize: 8, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 2 },
-
-  card: {
-    marginHorizontal: Spacing.lg, marginBottom: Spacing.sm,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md, padding: Spacing.md,
-    borderWidth: 0.5,
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  icon: { fontSize: 16 },
-  partName: { color: Colors.text, fontSize: 12, fontWeight: '500', flex: 1 },
   badge: {
-    borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3,
+    borderRadius: 5,
     borderWidth: 0.5,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
   },
   badgeText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
+  card: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    marginBottom: Spacing.sm,
+    marginHorizontal: Spacing.lg,
+    padding: Spacing.md,
+  },
+  cardBottom: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  cardTop: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  chip: {
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    flex: 1,
+    padding: 10,
+  },
+
+  chipLbl: {
+    color: Colors.textMuted,
+    fontSize: 8,
+    letterSpacing: 0.5,
+    marginTop: 2,
+    textTransform: 'uppercase',
+  },
+  chipVal: { color: Colors.text, fontSize: 14, fontWeight: '600' },
+  chips: {
+    flexDirection: 'row',
+    gap: 8,
+    padding: Spacing.lg,
+  },
+  container: { backgroundColor: Colors.background, flex: 1 },
+
+  content: { paddingBottom: 40 },
+  fill: { borderRadius: 3, height: '100%' },
+  header: {
+    alignItems: 'flex-end',
+    backgroundColor: '#111',
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 0.5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: 60,
+  },
+  icon: { fontSize: 16 },
+  metaText: { color: Colors.textMuted, flex: 1, fontSize: 9 },
+  nameRow: { alignItems: 'center', flexDirection: 'row', flex: 1, gap: 8 },
+  partName: { color: Colors.text, flex: 1, fontSize: 12, fontWeight: '500' },
+  remaining: { fontSize: 10, fontWeight: '600' },
+  title: { ...Typography.h2 },
   track: {
     backgroundColor: Colors.surfaceElevated,
-    borderRadius: 3, height: 5, overflow: 'hidden', marginBottom: 8,
+    borderRadius: 3,
+    height: 5,
+    marginBottom: 8,
+    overflow: 'hidden',
   },
-  fill: { height: '100%', borderRadius: 3 },
-  cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  metaText: { color: Colors.textMuted, fontSize: 9, flex: 1 },
-  remaining: { fontSize: 10, fontWeight: '600' },
+  updateKmBtn: {
+    backgroundColor: Colors.blueDark,
+    borderColor: Colors.blueBorder,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  updateKmBtnText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
 });

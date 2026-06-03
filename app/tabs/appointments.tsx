@@ -1,6 +1,12 @@
 import {
-  View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, RefreshControl, ActivityIndicator, Alert,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  RefreshControl,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
@@ -12,16 +18,27 @@ import { ro } from 'date-fns/locale';
 
 type Tab = 'upcoming' | 'past';
 
-const STATUS_CONFIG: Record<string, { bg: string; color: string; label: string; border: string }> = {
-  pending:   { bg: '#1e1a00', color: Colors.warning,   label: 'ÎN AȘTEPTARE', border: '#4a3800' },
-  confirmed: { bg: Colors.blueDark, color: Colors.blue, label: 'CONFIRMAT',    border: Colors.blueBorder },
-  completed: { bg: Colors.successBg, color: Colors.success, label: 'FINALIZAT', border: '#1a5c38' },
-  cancelled: { bg: '#1a1a1a', color: Colors.textMuted,  label: 'ANULAT',       border: Colors.border },
-};
+const STATUS_CONFIG: Record<string, { bg: string; color: string; label: string; border: string }> =
+  {
+    pending: { bg: '#1e1a00', color: Colors.warning, label: 'ÎN AȘTEPTARE', border: '#4a3800' },
+    confirmed: {
+      bg: Colors.blueDark,
+      color: Colors.blue,
+      label: 'CONFIRMAT',
+      border: Colors.blueBorder,
+    },
+    completed: {
+      bg: Colors.successBg,
+      color: Colors.success,
+      label: 'FINALIZAT',
+      border: '#1a5c38',
+    },
+    cancelled: { bg: '#1a1a1a', color: Colors.textMuted, label: 'ANULAT', border: Colors.border },
+  };
 
 const PAYMENT_CONFIG: Record<string, { bg: string; color: string; label: string }> = {
-  paid:   { bg: Colors.successBg, color: Colors.success, label: 'PLĂTIT' },
-  unpaid: { bg: Colors.urgentBg,  color: Colors.urgent,  label: 'NEPLĂTIT' },
+  paid: { bg: Colors.successBg, color: Colors.success, label: 'PLĂTIT' },
+  unpaid: { bg: Colors.urgentBg, color: Colors.urgent, label: 'NEPLĂTIT' },
 };
 
 export default function AppointmentsScreen() {
@@ -31,10 +48,15 @@ export default function AppointmentsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => { fetchAppointments(); }, [vehicle, tab]);
+  useEffect(() => {
+    fetchAppointments();
+  }, [vehicle, tab]);
 
   async function fetchAppointments() {
-    if (!vehicle) { setLoading(false); return; }
+    if (!vehicle) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const now = new Date().toISOString();
 
@@ -62,26 +84,19 @@ export default function AppointmentsScreen() {
   }
 
   async function cancelAppointment(id: string) {
-    await supabase
-      .from('appointments')
-      .update({ status: 'cancelled' })
-      .eq('id', id);
+    await supabase.from('appointments').update({ status: 'cancelled' }).eq('id', id);
     fetchAppointments();
   }
 
   function confirmCancel(id: string) {
-    Alert.alert(
-      'Anulezi programarea?',
-      'Această acțiune nu poate fi revocată.',
-      [
-        { text: 'Nu', style: 'cancel' },
-        {
-          text: 'Anulează programarea',
-          style: 'destructive',
-          onPress: () => cancelAppointment(id),
-        },
-      ]
-    );
+    Alert.alert('Anulezi programarea?', 'Această acțiune nu poate fi revocată.', [
+      { text: 'Nu', style: 'cancel' },
+      {
+        text: 'Anulează programarea',
+        style: 'destructive',
+        onPress: () => cancelAppointment(id),
+      },
+    ]);
   }
 
   return (
@@ -159,13 +174,17 @@ export default function AppointmentsScreen() {
                 {/* Service info */}
                 <Text style={s.serviceType}>{appt.service_type}</Text>
                 {appt.service_description ? (
-                  <Text style={s.serviceDesc} numberOfLines={2}>{appt.service_description}</Text>
+                  <Text style={s.serviceDesc} numberOfLines={2}>
+                    {appt.service_description}
+                  </Text>
                 ) : null}
 
                 {/* Date & time */}
                 <View style={s.dateRow}>
                   <Text style={s.dateIcon}>🗓</Text>
-                  <Text style={s.dateText}>{date} · {time}</Text>
+                  <Text style={s.dateText}>
+                    {date} · {time}
+                  </Text>
                 </View>
 
                 {appt.km_at_service > 0 && (
@@ -188,10 +207,12 @@ export default function AppointmentsScreen() {
                   {appt.payment_status === 'unpaid' && appt.status !== 'cancelled' && (
                     <TouchableOpacity
                       style={s.payBtn}
-                      onPress={() => router.push({
-                        pathname: '/modals/payment',
-                        params: { appointmentId: appt.id, amount: appt.price?.toString() ?? '0' },
-                      })}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/modals/payment',
+                          params: { appointmentId: appt.id, amount: appt.price?.toString() ?? '0' },
+                        })
+                      }
                     >
                       <Text style={s.payBtnText}>💳 Plătește</Text>
                     </TouchableOpacity>
@@ -199,19 +220,18 @@ export default function AppointmentsScreen() {
                   {appt.status === 'completed' && (
                     <TouchableOpacity
                       style={s.receiptBtn}
-                      onPress={() => router.push({
-                        pathname: '/modals/receipt',
-                        params: { appointmentId: appt.id },
-                      })}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/modals/receipt',
+                          params: { appointmentId: appt.id },
+                        })
+                      }
                     >
                       <Text style={s.receiptBtnText}>📄 Chitanță</Text>
                     </TouchableOpacity>
                   )}
                   {appt.status === 'pending' && (
-                    <TouchableOpacity
-                      style={s.cancelBtn}
-                      onPress={() => confirmCancel(appt.id)}
-                    >
+                    <TouchableOpacity style={s.cancelBtn} onPress={() => confirmCancel(appt.id)}>
                       <Text style={s.cancelBtnText}>Anulează</Text>
                     </TouchableOpacity>
                   )}
@@ -223,10 +243,7 @@ export default function AppointmentsScreen() {
       </ScrollView>
 
       {/* FAB */}
-      <TouchableOpacity
-        style={s.fab}
-        onPress={() => router.push('/modals/book-appointment')}
-      >
+      <TouchableOpacity style={s.fab} onPress={() => router.push('/modals/book-appointment')}>
         <Text style={s.fabText}>+</Text>
       </TouchableOpacity>
     </View>
@@ -234,104 +251,142 @@ export default function AppointmentsScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  content: { padding: Spacing.lg, paddingBottom: 100 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  bookBtn: {
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
 
+  bookBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  cancelBtn: {
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  cancelBtnText: { color: Colors.textMuted, fontSize: 11 },
+
+  card: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderLeftWidth: 3,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    marginBottom: 12,
+    padding: Spacing.md,
+  },
+  cardHead: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  container: { backgroundColor: Colors.background, flex: 1 },
+  content: { padding: Spacing.lg, paddingBottom: 100 },
+  dateIcon: { fontSize: 12 },
+
+  dateRow: { alignItems: 'center', flexDirection: 'row', gap: 6, marginBottom: 4 },
+  dateText: { color: Colors.textSecondary, fontSize: 12 },
+  emptyEmoji: { fontSize: 48, marginBottom: 14 },
+  emptyText: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  emptyTitle: { ...Typography.h3, marginBottom: 8, textAlign: 'center' },
+  emptyWrap: { alignItems: 'center', paddingHorizontal: 40, paddingTop: 60 },
+
+  fab: {
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: 28,
+    bottom: 20,
+    elevation: 8,
+    height: 56,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 20,
+    shadowColor: Colors.blue,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    width: 56,
+  },
+  fabText: { color: '#fff', fontSize: 28, lineHeight: 32 },
   header: {
-    paddingTop: 60, paddingHorizontal: Spacing.xl,
-    paddingBottom: Spacing.lg, backgroundColor: '#111',
-    borderBottomWidth: 0.5, borderBottomColor: Colors.border,
+    backgroundColor: '#111',
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 0.5,
+    paddingBottom: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: 60,
   },
   headerSub: { ...Typography.label, color: Colors.blue, marginBottom: 2 },
   headerTitle: { ...Typography.h2, marginBottom: 14 },
-
-  tabs: {
-    flexDirection: 'row', gap: 8,
+  payBadge: {
+    borderRadius: 5,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
   },
-  tabBtn: {
-    paddingHorizontal: 16, paddingVertical: 7,
+
+  payBtn: {
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
     borderRadius: Radius.sm,
+    flex: 1,
+    padding: 10,
+  },
+  payBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
+
+  payText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
+  priceLabel: { color: Colors.textSecondary, fontSize: 12 },
+  priceRow: {
+    borderTopColor: Colors.border,
+    borderTopWidth: 0.5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 10,
+    paddingTop: 10,
+  },
+
+  priceVal: { color: Colors.text, fontSize: 14, fontWeight: '700' },
+  receiptBtn: {
+    alignItems: 'center',
     backgroundColor: Colors.surface,
-    borderWidth: 0.5, borderColor: Colors.border,
+    borderColor: Colors.blueBorder,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    flex: 1,
+    padding: 10,
+  },
+  receiptBtnText: { color: Colors.blue, fontSize: 12, fontWeight: '500' },
+
+  serviceDesc: { color: Colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
+  serviceType: { ...Typography.h3, marginBottom: 4 },
+  statusBadge: {
+    borderRadius: 5,
+    borderWidth: 0.5,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+  },
+  statusText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
+  tabBtn: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
   },
   tabBtnActive: {
     backgroundColor: Colors.blueDark,
     borderColor: Colors.blue,
   },
   tabBtnText: { color: Colors.textMuted, fontSize: 12, fontWeight: '500' },
+
   tabBtnTextActive: { color: Colors.blue },
-
-  emptyWrap: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 40 },
-  emptyEmoji: { fontSize: 48, marginBottom: 14 },
-  emptyTitle: { ...Typography.h3, marginBottom: 8, textAlign: 'center' },
-  emptyText: {
-    color: Colors.textSecondary, fontSize: 13,
-    textAlign: 'center', lineHeight: 20, marginBottom: 20,
+  tabs: {
+    flexDirection: 'row',
+    gap: 8,
   },
-  bookBtn: {
-    backgroundColor: Colors.blue,
-    borderRadius: Radius.sm, paddingHorizontal: 20, paddingVertical: 12,
-  },
-  bookBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md, padding: Spacing.md,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderLeftWidth: 3, marginBottom: 12,
-  },
-  cardHead: { flexDirection: 'row', gap: 8, marginBottom: 10 },
-  statusBadge: {
-    borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3,
-    borderWidth: 0.5,
-  },
-  statusText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-  payBadge: {
-    borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3,
-  },
-  payText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-
-  serviceType: { ...Typography.h3, marginBottom: 4 },
-  serviceDesc: { color: Colors.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 10 },
-
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  dateIcon: { fontSize: 12 },
-  dateText: { color: Colors.textSecondary, fontSize: 12 },
-
-  priceRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    marginTop: 10, paddingTop: 10,
-    borderTopWidth: 0.5, borderTopColor: Colors.border,
-  },
-  priceLabel: { color: Colors.textSecondary, fontSize: 12 },
-  priceVal: { color: Colors.text, fontSize: 14, fontWeight: '700' },
-
-  actions: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  payBtn: {
-    flex: 1, backgroundColor: Colors.blue,
-    borderRadius: Radius.sm, padding: 10, alignItems: 'center',
-  },
-  payBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  receiptBtn: {
-    flex: 1, backgroundColor: Colors.surface,
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
-    borderRadius: Radius.sm, padding: 10, alignItems: 'center',
-  },
-  receiptBtnText: { color: Colors.blue, fontSize: 12, fontWeight: '500' },
-  cancelBtn: {
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, paddingHorizontal: 14, paddingVertical: 10,
-  },
-  cancelBtnText: { color: Colors.textMuted, fontSize: 11 },
-
-  fab: {
-    position: 'absolute', right: 20, bottom: 20,
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: Colors.blue,
-    alignItems: 'center', justifyContent: 'center',
-    shadowColor: Colors.blue, shadowOpacity: 0.5,
-    shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
-  },
-  fabText: { color: '#fff', fontSize: 28, lineHeight: 32 },
 });

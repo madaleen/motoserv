@@ -4,18 +4,18 @@ React Native + Expo app pentru service-uri moto. Multi-tenant SaaS — fiecare s
 
 ## Stack
 
-| Layer | Tehnologie |
-|-------|-----------|
-| App mobil | React Native + Expo (iOS & Android) |
-| Routing | Expo Router (file-based) |
-| Auth | Supabase Auth (Google, Apple, Email OTP) |
-| Backend/DB | Supabase (PostgreSQL + RLS) |
-| State | Zustand |
-| Plăți | Stripe React Native SDK |
-| Email | Resend.com (prin Supabase Edge Functions) |
-| PDF chitanțe | Puppeteer (Edge Function) |
-| Push notif. | Expo Notifications + FCM/APNs |
-| Deploy app | EAS Build |
+| Layer        | Tehnologie                                |
+| ------------ | ----------------------------------------- |
+| App mobil    | React Native + Expo (iOS & Android)       |
+| Routing      | Expo Router (file-based)                  |
+| Auth         | Supabase Auth (Google, Apple, Email OTP)  |
+| Backend/DB   | Supabase (PostgreSQL + RLS)               |
+| State        | Zustand                                   |
+| Plăți        | Stripe React Native SDK                   |
+| Email        | Resend.com (prin Supabase Edge Functions) |
+| PDF chitanțe | Puppeteer (Edge Function)                 |
+| Push notif.  | Expo Notifications + FCM/APNs             |
+| Deploy app   | EAS Build                                 |
 
 ---
 
@@ -121,6 +121,7 @@ App start
 Hook-ul `useKmReminder` verifică la fiecare deschidere a aplicației dacă au trecut 14 zile de la ultima actualizare km. Dacă da, afișează un Alert nativ care duce utilizatorul la modalul de actualizare.
 
 Folosire în `app/tabs/index.tsx`:
+
 ```tsx
 import { useKmReminder } from '@/hooks/useKmReminder';
 // ...
@@ -154,10 +155,10 @@ eas submit --platform android
 
 ## Variabile de mediu necesare
 
-| Variabilă | Unde o găsești |
-|-----------|---------------|
-| `EXPO_PUBLIC_SUPABASE_URL` | Supabase → Settings → API |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Settings → API |
+| Variabilă                            | Unde o găsești                           |
+| ------------------------------------ | ---------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`           | Supabase → Settings → API                |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY`      | Supabase → Settings → API                |
 | `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe Dashboard → Developers → API keys |
-| `EXPO_PUBLIC_GOOGLE_CLIENT_ID` | Google Cloud Console → Credentials |
-| `RESEND_API_KEY` | resend.com → API Keys |
+| `EXPO_PUBLIC_GOOGLE_CLIENT_ID`       | Google Cloud Console → Credentials       |
+| `RESEND_API_KEY`                     | resend.com → API Keys                    |

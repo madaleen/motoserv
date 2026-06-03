@@ -1,7 +1,14 @@
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, KeyboardAvoidingView,
-  Platform, ActivityIndicator, Alert,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useState } from 'react';
 import { router } from 'expo-router';
@@ -15,8 +22,16 @@ import { ro } from 'date-fns/locale';
 type Step = 1 | 2 | 3 | 4;
 
 const TIME_SLOTS = [
-  '08:00', '09:00', '10:00', '11:00',
-  '12:00', '13:00', '14:00', '15:00', '16:00', '17:00',
+  '08:00',
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
 ];
 
 const today = startOfDay(new Date());
@@ -37,10 +52,14 @@ export default function BookAppointmentModal() {
 
   function stepTitle() {
     switch (step) {
-      case 1: return 'Tip service';
-      case 2: return 'Alege data';
-      case 3: return 'Alege ora';
-      case 4: return 'Confirmare';
+      case 1:
+        return 'Tip service';
+      case 2:
+        return 'Alege data';
+      case 3:
+        return 'Alege ora';
+      case 4:
+        return 'Confirmare';
     }
   }
 
@@ -95,7 +114,7 @@ export default function BookAppointmentModal() {
         Alert.alert(
           'Programare înregistrată! 🎉',
           `${selectedService!.label} programat pe ${format(new Date(scheduledAt), 'd MMMM yyyy, HH:mm', { locale: ro })}.`,
-          [{ text: 'OK', onPress: () => router.replace('/tabs/appointments') }]
+          [{ text: 'OK', onPress: () => router.replace('/tabs/appointments') }],
         );
       }
     } catch (e: any) {
@@ -161,9 +180,7 @@ export default function BookAppointmentModal() {
                   {svc.basePrice > 0 && (
                     <Text style={s.servicePrice}>de la {svc.basePrice} lei</Text>
                   )}
-                  {svc.basePrice === 0 && (
-                    <Text style={s.servicePrice}>preț la evaluare</Text>
-                  )}
+                  {svc.basePrice === 0 && <Text style={s.servicePrice}>preț la evaluare</Text>}
                 </View>
                 <View style={[s.radio, serviceIndex === idx && s.radioActive]}>
                   {serviceIndex === idx && <View style={s.radioDot} />}
@@ -222,7 +239,8 @@ export default function BookAppointmentModal() {
         {step === 3 && (
           <View>
             <Text style={s.stepHint}>
-              {formattedDate}{'\n'}Alege ora potrivită:
+              {formattedDate}
+              {'\n'}Alege ora potrivită:
             </Text>
             <View style={s.slotsGrid}>
               {TIME_SLOTS.map((slot) => (
@@ -288,7 +306,9 @@ export default function BookAppointmentModal() {
                     <Text style={s.summaryIcon}>🏍️</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={s.summaryLabel}>MOTOCICLETĂ</Text>
-                      <Text style={s.summaryValue}>{vehicle.make} {vehicle.model}</Text>
+                      <Text style={s.summaryValue}>
+                        {vehicle.make} {vehicle.model}
+                      </Text>
                       <Text style={s.summaryValueSub}>{currentKm.toLocaleString('ro-RO')} km</Text>
                     </View>
                   </View>
@@ -344,9 +364,11 @@ export default function BookAppointmentModal() {
               onPress={() => confirmBooking(false)}
               disabled={loading}
             >
-              {loading
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={s.confirmBtnText}>✓ Confirmă programarea</Text>}
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={s.confirmBtnText}>✓ Confirmă programarea</Text>
+              )}
             </TouchableOpacity>
 
             {selectedService.basePrice > 0 && (
@@ -355,7 +377,9 @@ export default function BookAppointmentModal() {
                 onPress={() => confirmBooking(true)}
                 disabled={loading}
               >
-                <Text style={s.payNowBtnText}>💳 Plătește acum — {selectedService.basePrice} lei</Text>
+                <Text style={s.payNowBtnText}>
+                  💳 Plătește acum — {selectedService.basePrice} lei
+                </Text>
               </TouchableOpacity>
             )}
           </View>
@@ -370,9 +394,7 @@ export default function BookAppointmentModal() {
             onPress={next}
             disabled={!canGoNext()}
           >
-            <Text style={s.nextBtnText}>
-              {step === 3 ? 'Verifică →' : 'Continuă →'}
-            </Text>
+            <Text style={s.nextBtnText}>{step === 3 ? 'Verifică →' : 'Continuă →'}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -381,18 +403,26 @@ export default function BookAppointmentModal() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.surface },
+  container: { backgroundColor: Colors.surface, flex: 1 },
 
   handle: {
-    width: 36, height: 4, borderRadius: 2,
+    alignSelf: 'center',
     backgroundColor: Colors.border,
-    alignSelf: 'center', marginTop: 12, marginBottom: 4,
+    borderRadius: 2,
+    height: 4,
+    marginBottom: 4,
+    marginTop: 12,
+    width: 36,
   },
 
   header: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingHorizontal: Spacing.xl, paddingVertical: Spacing.md,
-    borderBottomWidth: 0.5, borderBottomColor: Colors.border,
+    alignItems: 'center',
+    borderBottomColor: Colors.border,
+    borderBottomWidth: 0.5,
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
   },
   backBtn: { padding: 4 },
   backBtnText: { color: Colors.blue, fontSize: 22 },
@@ -401,65 +431,92 @@ const s = StyleSheet.create({
 
   steps: { flexDirection: 'row', gap: 5 },
   stepDot: {
-    width: 6, height: 6, borderRadius: 3,
     backgroundColor: Colors.border,
+    borderRadius: 3,
+    height: 6,
+    width: 6,
   },
   stepDotActive: { backgroundColor: Colors.blueBorder },
   stepDotCurrent: { backgroundColor: Colors.blue, width: 14 },
 
   content: { padding: Spacing.xl, paddingBottom: 120 },
   stepHint: {
-    color: Colors.textSecondary, fontSize: 13,
-    marginBottom: 16, lineHeight: 20,
+    color: Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 16,
   },
 
   // Service cards
   serviceCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
+    alignItems: 'center',
     backgroundColor: Colors.surfaceElevated,
-    borderRadius: Radius.md, padding: Spacing.md,
-    borderWidth: 0.5, borderColor: Colors.border, marginBottom: 8,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 8,
+    padding: Spacing.md,
   },
   serviceCardActive: {
     backgroundColor: Colors.blueDark,
     borderColor: Colors.blue,
   },
-  serviceIcon: { fontSize: 22, width: 30, textAlign: 'center' },
+  serviceIcon: { fontSize: 22, textAlign: 'center', width: 30 },
   serviceLabel: { color: Colors.text, fontSize: 13, fontWeight: '500' },
   serviceLabelActive: { color: Colors.blue },
   servicePrice: { color: Colors.textMuted, fontSize: 10, marginTop: 2 },
   radio: {
-    width: 20, height: 20, borderRadius: 10,
-    borderWidth: 1.5, borderColor: Colors.border,
-    alignItems: 'center', justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: Colors.border,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    height: 20,
+    justifyContent: 'center',
+    width: 20,
   },
   radioActive: { borderColor: Colors.blue },
   radioDot: {
-    width: 10, height: 10, borderRadius: 5,
     backgroundColor: Colors.blue,
+    borderRadius: 5,
+    height: 10,
+    width: 10,
   },
 
   // Calendar
   calendar: {
-    borderRadius: Radius.md, overflow: 'hidden',
-    borderWidth: 0.5, borderColor: Colors.border,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    overflow: 'hidden',
   },
   selectedDateBanner: {
-    marginTop: 12, backgroundColor: Colors.blueDark,
-    borderRadius: Radius.sm, padding: 12, alignItems: 'center',
-    borderWidth: 0.5, borderColor: Colors.blueBorder,
+    alignItems: 'center',
+    backgroundColor: Colors.blueDark,
+    borderColor: Colors.blueBorder,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    marginTop: 12,
+    padding: 12,
   },
   selectedDateBannerText: { color: Colors.blue, fontSize: 13, fontWeight: '500' },
 
   // Time slots
   slotsGrid: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 20,
   },
   slotBtn: {
-    width: '22%', paddingVertical: 12,
+    alignItems: 'center',
     backgroundColor: Colors.surfaceElevated,
-    borderRadius: Radius.sm, alignItems: 'center',
-    borderWidth: 0.5, borderColor: Colors.border,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    paddingVertical: 12,
+    width: '22%',
   },
   slotBtnActive: {
     backgroundColor: Colors.blueDark,
@@ -471,60 +528,82 @@ const s = StyleSheet.create({
   notesLabel: { ...Typography.label, marginBottom: 8 },
   notesInput: {
     backgroundColor: Colors.background,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, padding: 12,
-    color: Colors.text, fontSize: 13,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    color: Colors.text,
+    fontSize: 13,
     minHeight: 100,
+    padding: 12,
   },
 
   // Summary card
   summaryCard: {
     backgroundColor: Colors.surfaceElevated,
+    borderColor: Colors.border,
     borderRadius: Radius.md,
-    borderWidth: 0.5, borderColor: Colors.border,
-    overflow: 'hidden', marginBottom: 16,
+    borderWidth: 0.5,
+    marginBottom: 16,
+    overflow: 'hidden',
   },
   summaryRow: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 12,
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: 12,
     padding: Spacing.md,
   },
-  summaryDivider: { height: 0.5, backgroundColor: Colors.border },
+  summaryDivider: { backgroundColor: Colors.border, height: 0.5 },
   summaryIcon: { fontSize: 18, marginTop: 2 },
   summaryLabel: { ...Typography.label, marginBottom: 3 },
   summaryValue: { color: Colors.text, fontSize: 13, fontWeight: '500' },
   summaryValueSub: { color: Colors.textSecondary, fontSize: 11, marginTop: 2 },
 
   priceRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    padding: Spacing.md, backgroundColor: Colors.blueDark,
+    alignItems: 'center',
+    backgroundColor: Colors.blueDark,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: Spacing.md,
   },
   priceLabel: { color: Colors.textSecondary, fontSize: 13 },
   priceValue: { color: Colors.blue, fontSize: 15, fontWeight: '700' },
 
   // Buttons
   confirmBtn: {
-    backgroundColor: Colors.blue, borderRadius: Radius.sm,
-    padding: 15, alignItems: 'center', marginBottom: 10,
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    marginBottom: 10,
+    padding: 15,
   },
   confirmBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 
   payNowBtn: {
+    alignItems: 'center',
     backgroundColor: Colors.stripe ?? '#635bff',
-    borderRadius: Radius.sm, padding: 15, alignItems: 'center',
+    borderRadius: Radius.sm,
+    padding: 15,
   },
   payNowBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
 
   btnDisabled: { opacity: 0.4 },
 
   bottomBar: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    padding: Spacing.xl, paddingBottom: 36,
     backgroundColor: Colors.surface,
-    borderTopWidth: 0.5, borderTopColor: Colors.border,
+    borderTopColor: Colors.border,
+    borderTopWidth: 0.5,
+    bottom: 0,
+    left: 0,
+    padding: Spacing.xl,
+    paddingBottom: 36,
+    position: 'absolute',
+    right: 0,
   },
   nextBtn: {
-    backgroundColor: Colors.blue, borderRadius: Radius.sm,
-    padding: 15, alignItems: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    padding: 15,
   },
   nextBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });

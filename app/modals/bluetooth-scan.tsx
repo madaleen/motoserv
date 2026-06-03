@@ -1,6 +1,12 @@
 import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity,
-  ActivityIndicator, Platform, PermissionsAndroid,
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  ActivityIndicator,
+  Platform,
+  PermissionsAndroid,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
@@ -22,7 +28,9 @@ export default function BluetoothScanModal() {
   useEffect(() => {
     // Dacă suntem în Expo Go, setăm o eroare informativă imediat
     if (isExpoGo) {
-      setError("Bluetooth nu este disponibil în Expo Go. Folosește un Development Build sau un simulator.");
+      setError(
+        'Bluetooth nu este disponibil în Expo Go. Folosește un Development Build sau un simulator.',
+      );
       return;
     }
 
@@ -122,8 +130,8 @@ export default function BluetoothScanModal() {
             ) : (
               <Text style={s.emptyText}>
                 {isExpoGo
-                  ? "Funcția Bluetooth necesită un build nativ."
-                  : "Nu am găsit nicio motocicletă."}
+                  ? 'Funcția Bluetooth necesită un build nativ.'
+                  : 'Nu am găsit nicio motocicletă.'}
               </Text>
             )}
           </View>
@@ -152,53 +160,74 @@ export default function BluetoothScanModal() {
 }
 
 export const DeviceBridge = {
-  selectedDevice: null as { id: string, name: string } | null,
+  selectedDevice: null as { id: string; name: string } | null,
 };
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.surface, padding: Spacing.xl },
-  handle: {
-    width: 36, height: 4, borderRadius: 2,
-    backgroundColor: Colors.border, alignSelf: 'center', marginBottom: Spacing.xl,
-  },
-  header: { marginBottom: Spacing.xl },
-  title: { ...Typography.h2, marginBottom: 4 },
-  subtitle: { color: Colors.textSecondary, fontSize: 13 },
-
-  list: { paddingBottom: 20 },
-  deviceItem: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: Colors.background,
-    padding: 14, borderRadius: Radius.md,
-    marginBottom: 10, borderWidth: 0.5, borderColor: Colors.border,
-  },
-  deviceIcon: {
-    width: 44, height: 44, borderRadius: 12,
-    backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center',
-    marginRight: 14,
-  },
-  deviceInfo: { flex: 1 },
-  deviceName: { color: Colors.text, fontSize: 14, fontWeight: '600' },
-  deviceId: { color: Colors.textMuted, fontSize: 10, marginTop: 2 },
   connectText: { color: Colors.blue, fontSize: 12, fontWeight: '600' },
-
-  errorBox: {
-    backgroundColor: '#3a1f1f', padding: 16, borderRadius: Radius.md,
-    marginBottom: 20, alignItems: 'center',
+  container: { backgroundColor: Colors.surface, flex: 1, padding: Spacing.xl },
+  deviceIcon: {
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    height: 44,
+    justifyContent: 'center',
+    marginRight: 14,
+    width: 44,
   },
-  errorText: { color: Colors.urgent, fontSize: 13, textAlign: 'center', marginBottom: 12 },
+  deviceId: { color: Colors.textMuted, fontSize: 10, marginTop: 2 },
+  deviceInfo: { flex: 1 },
+
+  deviceItem: {
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    borderWidth: 0.5,
+    flexDirection: 'row',
+    marginBottom: 10,
+    padding: 14,
+  },
+  deviceName: { color: Colors.text, fontSize: 14, fontWeight: '600' },
+  empty: { alignItems: 'center', paddingVertical: 60 },
+  emptyText: {
+    color: Colors.textMuted,
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  errorBox: {
+    alignItems: 'center',
+    backgroundColor: '#3a1f1f',
+    borderRadius: Radius.md,
+    marginBottom: 20,
+    padding: 16,
+  },
+  errorText: { color: Colors.urgent, fontSize: 13, marginBottom: 12, textAlign: 'center' },
+  handle: {
+    alignSelf: 'center',
+    backgroundColor: Colors.border,
+    borderRadius: 2,
+    height: 4,
+    marginBottom: Spacing.xl,
+    width: 36,
+  },
+
+  header: { marginBottom: Spacing.xl },
+  list: { paddingBottom: 20 },
+  rescanBtn: {
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    marginTop: 10,
+    padding: 15,
+  },
+  rescanBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+
   retryBtn: { padding: 8 },
   retryText: { color: '#fff', fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' },
 
-  empty: { paddingVertical: 60, alignItems: 'center' },
-  emptyText: {
-    color: Colors.textMuted, fontSize: 13, textAlign: 'center',
-    marginTop: 16, lineHeight: 20,
-  },
-
-  rescanBtn: {
-    backgroundColor: Colors.blue, borderRadius: Radius.sm,
-    padding: 15, alignItems: 'center', marginTop: 10,
-  },
-  rescanBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  subtitle: { color: Colors.textSecondary, fontSize: 13 },
+  title: { ...Typography.h2, marginBottom: 4 },
 });

@@ -79,8 +79,8 @@ export type KmUpdate = {
 export type ServiceSlot = {
   id: string;
   workshop_id: string;
-  date: string;           // YYYY-MM-DD
-  start_time: string;     // HH:MM
+  date: string; // YYYY-MM-DD
+  start_time: string; // HH:MM
   end_time: string;
   is_available: boolean;
   booked_by?: string;

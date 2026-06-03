@@ -1,23 +1,20 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
-import { Colors } from '@/constants/theme';
-
-function TabIcon({ icon, color }: { icon: string; color: string; size?: number }) {
-  return (
-    <Text style={{ fontSize: 20, color, lineHeight: 24 }}>
-      {icon}
-    </Text>
-  );
-}
+import { Ionicons } from '@expo/vector-icons';
+import { useThemeColors } from '@/constants/theme';
+import { useStore } from '@/lib/store';
+import { useTranslation } from '@/i18n';
 
 export default function TabsLayout() {
+  const Colors = useThemeColors();
+  const { t } = useTranslation();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#0d0d0d',
-          borderTopColor: '#1a1a1a',
+          backgroundColor: Colors.background,
+          borderTopColor: Colors.border,
           borderTopWidth: 0.5,
           paddingBottom: 8,
           paddingTop: 4,
@@ -36,36 +33,46 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Acasă',
-          tabBarIcon: ({ color }) => <TabIcon icon="⌂" color={color} />,
+          title: t('dashboard'),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={20} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'Programări',
-          tabBarIcon: ({ color }) => <TabIcon icon="📅" color={color} />,
+          title: t('appointments'),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={20} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
-          title: 'Istoric',
-          tabBarIcon: ({ color }) => <TabIcon icon="≡" color={color} />,
+          title: t('history'),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'time' : 'time-outline'} size={20} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="parts"
         options={{
-          title: 'Piese',
-          tabBarIcon: ({ color }) => <TabIcon icon="⚙" color={color} />,
+          title: t('parts'),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'construct' : 'construct-outline'} size={20} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
-          tabBarIcon: ({ color }) => <TabIcon icon="◉" color={color} />,
+          title: t('myProfile'),
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'person' : 'person-outline'} size={20} color={color} />
+          ),
         }}
       />
     </Tabs>

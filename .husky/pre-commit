@@ -1,0 +1,6 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Format and run lint-staged
+npm run format
+npx --no -- lint-staged

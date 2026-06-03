@@ -1,7 +1,14 @@
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform,
-  ActivityIndicator, Alert, ScrollView,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { router, useNavigation } from 'expo-router';
@@ -19,7 +26,7 @@ export default function VehicleSetupScreen() {
   const [year, setYear] = useState('');
   const [vin, setVin] = useState('');
   const [km, setKm] = useState('');
-  const [btDevice, setBtDevice] = useState<{ id: string, name: string } | null>(null);
+  const [btDevice, setBtDevice] = useState<{ id: string; name: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   // Check for selected device when returning from modal
@@ -106,9 +113,7 @@ export default function VehicleSetupScreen() {
               style={[s.brandChip, make === b && s.brandChipActive]}
               onPress={() => setMake(b)}
             >
-              <Text style={[s.brandChipText, make === b && s.brandChipTextActive]}>
-                {b}
-              </Text>
+              <Text style={[s.brandChipText, make === b && s.brandChipTextActive]}>{b}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -184,8 +189,8 @@ export default function VehicleSetupScreen() {
           {/* Bluetooth Link */}
           <View style={s.field}>
             <Text style={s.label}>CONEXIUNE INTELIGENTĂ (Opțional)</Text>
-            <TouchableOpacity 
-              style={[s.btCard, btDevice && s.btCardActive]} 
+            <TouchableOpacity
+              style={[s.btCard, btDevice && s.btCardActive]}
               onPress={() => router.push('/modals/bluetooth-scan')}
             >
               <View style={s.btIcon}>
@@ -210,15 +215,14 @@ export default function VehicleSetupScreen() {
           onPress={saveVehicle}
           disabled={loading}
         >
-          {loading
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={s.saveBtnText}>Salvează și continuă →</Text>}
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={s.saveBtnText}>Salvează și continuă →</Text>
+          )}
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={s.skipBtn}
-          onPress={() => router.replace('/tabs')}
-        >
+        <TouchableOpacity style={s.skipBtn} onPress={() => router.replace('/tabs')}>
           <Text style={s.skipBtnText}>Adaugă mai târziu</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -227,79 +231,100 @@ export default function VehicleSetupScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  content: { padding: Spacing.xl, paddingTop: 60, paddingBottom: 40 },
-
-  header: { alignItems: 'center', marginBottom: 28 },
-  emoji: { fontSize: 48, marginBottom: 14 },
-  title: { ...Typography.h1, marginBottom: 8 },
-  subtitle: {
-    color: Colors.textSecondary, fontSize: 13,
-    textAlign: 'center', lineHeight: 20,
-  },
-
-  sectionLabel: { ...Typography.label, marginBottom: 10 },
-  brandRow: { gap: 8, paddingRight: Spacing.xl, marginBottom: Spacing.xl },
   brandChip: {
-    paddingHorizontal: 14, paddingVertical: 8,
     backgroundColor: Colors.surface,
+    borderColor: Colors.border,
     borderRadius: Radius.sm,
-    borderWidth: 0.5, borderColor: Colors.border,
+    borderWidth: 0.5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   brandChipActive: {
     backgroundColor: Colors.blueDark,
     borderColor: Colors.blue,
   },
+
   brandChipText: { color: Colors.textSecondary, fontSize: 12, fontWeight: '500' },
   brandChipTextActive: { color: Colors.blue },
-
-  form: { gap: 4 },
-  row: { flexDirection: 'row', gap: 10 },
-  field: { marginBottom: 14 },
-  label: { ...Typography.label, marginBottom: 6 },
-  input: {
-    backgroundColor: Colors.surface,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, padding: 13,
-    color: Colors.text, fontSize: 14,
-  },
-  kmInputWrap: { position: 'relative' },
-  kmInput: { paddingRight: 40 },
-  kmUnit: {
-    position: 'absolute', right: 13, top: 13,
-    color: Colors.textMuted, fontSize: 13,
-  },
-
-  btCard: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderWidth: 0.5, borderColor: Colors.border,
-    borderRadius: Radius.sm, padding: 12, gap: 12,
-    marginTop: 4,
-  },
-  btCardActive: {
-    borderColor: Colors.blue,
-    backgroundColor: Colors.blueDark,
-  },
-  btIcon: {
-    width: 40, height: 40, borderRadius: 10,
-    backgroundColor: Colors.background,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  btTitle: { color: Colors.text, fontSize: 13, fontWeight: '600' },
-  btSub: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
+  brandRow: { gap: 8, marginBottom: Spacing.xl, paddingRight: Spacing.xl },
   btAction: { color: Colors.blue, fontSize: 10, fontWeight: '700' },
 
-  saveBtn: {
-    backgroundColor: Colors.blue,
-    borderRadius: Radius.sm, padding: 15,
-    alignItems: 'center', marginBottom: 10, marginTop: 10,
+  btCard: {
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 4,
+    padding: 12,
   },
+  btCardActive: {
+    backgroundColor: Colors.blueDark,
+    borderColor: Colors.blue,
+  },
+  btIcon: {
+    alignItems: 'center',
+    backgroundColor: Colors.background,
+    borderRadius: 10,
+    height: 40,
+    justifyContent: 'center',
+    width: 40,
+  },
+  btSub: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
+  btTitle: { color: Colors.text, fontSize: 13, fontWeight: '600' },
   btnDisabled: { opacity: 0.5 },
+
+  container: { backgroundColor: Colors.background, flex: 1 },
+  content: { padding: Spacing.xl, paddingBottom: 40, paddingTop: 60 },
+  emoji: { fontSize: 48, marginBottom: 14 },
+  field: { marginBottom: 14 },
+  form: { gap: 4 },
+  header: { alignItems: 'center', marginBottom: 28 },
+  input: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    borderWidth: 0.5,
+    color: Colors.text,
+    fontSize: 14,
+    padding: 13,
+  },
+  kmInput: { paddingRight: 40 },
+
+  kmInputWrap: { position: 'relative' },
+  kmUnit: {
+    color: Colors.textMuted,
+    fontSize: 13,
+    position: 'absolute',
+    right: 13,
+    top: 13,
+  },
+  label: { ...Typography.label, marginBottom: 6 },
+  row: { flexDirection: 'row', gap: 10 },
+  saveBtn: {
+    alignItems: 'center',
+    backgroundColor: Colors.blue,
+    borderRadius: Radius.sm,
+    marginBottom: 10,
+    marginTop: 10,
+    padding: 15,
+  },
   saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 
+  sectionLabel: { ...Typography.label, marginBottom: 10 },
   skipBtn: {
-    padding: 13, alignItems: 'center',
+    alignItems: 'center',
+    padding: 13,
   },
   skipBtnText: { color: Colors.textMuted, fontSize: 13 },
+
+  subtitle: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  title: { ...Typography.h1, marginBottom: 8 },
 });
