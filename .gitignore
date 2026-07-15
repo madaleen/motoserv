@@ -11,13 +11,10 @@ android/
 ios/
 
 # Environment variables
-.env
-.env.local
 .env.*.local
 
 # IDEs
 .idea/
-.vscode/
 *.swp
 *.iml
 
@@ -28,3 +25,4 @@ yarn-error.log*
 
 # Mac
 .DS_Store
+config.bat

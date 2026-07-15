@@ -119,6 +119,7 @@ const ro = {
   btScanAgain: 'Caută din nou',
 
   // Profile
+  profileTab: 'Profil',
   myProfile: 'Profilul meu',
   myMotorcycle: 'MOTOCICLETA MEA',
   brandModel: 'Marcă / Model',
@@ -164,12 +165,31 @@ const ro = {
   // Appointments
   appointments: 'Programări',
   noAppointments: 'Nicio programare',
+  appointmentsUpcoming: 'Viitoare',
+  appointmentsPast: 'Trecute',
+  statusPending: 'ÎN AȘTEPTARE',
+  statusConfirmed: 'CONFIRMAT',
+  statusCompleted: 'FINALIZAT',
+  statusCancelled: 'ANULAT',
+  statusPaid: 'PLĂTIT',
+  statusUnpaid: 'NEPLĂTIT',
 
   // History
   history: 'Istoric',
 
   // Parts
   parts: 'Piese',
+  statusUrgent: 'URGENT',
+  statusWarning: 'ATENȚIE',
+  statusSoon: 'ÎN CURÂND',
+  statusOk: 'OK',
+  urgentPlural: 'urgente',
+  warningPlural: 'atenție',
+  currentKmLabel: 'km curenți',
+  changeAt: 'Schimb la {km} km',
+  weeksRemaining: '~{weeks} săpt.',
+  kmExceeded: '{km} km depășit',
+  kmRemaining: '{km} km rămași',
 
   // Data
   incompleteData: 'Date incomplete',

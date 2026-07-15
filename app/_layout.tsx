@@ -7,9 +7,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { TrackingEngine } from '@/lib/tracking-engine';
+import { useThemeColors } from '@/constants/theme';
 
 export default function RootLayout() {
-  const { setSession, vehicle, setLanguage, setTheme } = useStore();
+  const { setSession, vehicle, setLanguage, setTheme, theme } = useStore();
+  const Colors = useThemeColors();
 
   useEffect(() => {
     if (vehicle) {
@@ -70,8 +72,8 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="light" />
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: Colors.background }}>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="auth" />

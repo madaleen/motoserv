@@ -1,5 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Colors, Spacing, Radius } from '@/constants/theme';
+import { Spacing, Radius, useThemeColors } from '@/constants/theme';
+import { useTranslation } from '@/i18n';
+import { PremiumCard } from '@/components/PremiumCard';
 
 type Props = {
   currentKm: number;
@@ -9,6 +11,9 @@ type Props = {
 };
 
 export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }: Props) {
+  const { t, language } = useTranslation();
+  const Colors = useThemeColors();
+  const s = getStyles(Colors);
   const interval = nextServiceKm - lastServiceKm;
   const used = currentKm - lastServiceKm;
   const progress = Math.min(100, Math.round((used / interval) * 100));
@@ -18,22 +23,22 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
   const barColor = remaining <= 0 ? Colors.urgent : isWarning ? Colors.warning : Colors.blue;
 
   return (
-    <View style={s.wrap}>
+    <PremiumCard intensity={40} style={s.wrap}>
       <View style={s.top}>
         <View>
           <Text style={s.km}>
-            {currentKm.toLocaleString('ro-RO')}
+            {currentKm.toLocaleString(language)}
             <Text style={s.kmUnit}> km</Text>
           </Text>
           <Text style={s.sub}>
-            Service la{' '}
+            {t('nextService')}{' '}
             <Text style={{ color: isWarning ? Colors.warning : Colors.textSecondary }}>
-              {nextServiceKm.toLocaleString('ro-RO')} km
+              {nextServiceKm.toLocaleString(language)} km
             </Text>
           </Text>
         </View>
         <TouchableOpacity style={s.editBtn} onPress={onUpdatePress}>
-          <Text style={s.editBtnText}>✎ Actualizează</Text>
+          <Text style={s.editBtnText}>✎ {t('updateKm')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -42,8 +47,8 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
       </View>
 
       <View style={s.labels}>
-        <Text style={s.labelText}>{lastServiceKm.toLocaleString('ro-RO')} km</Text>
-        <Text style={s.labelText}>{remaining.toLocaleString('ro-RO')} km rămași</Text>
+        <Text style={s.labelText}>{lastServiceKm.toLocaleString(language)} km</Text>
+        <Text style={s.labelText}>{remaining.toLocaleString(language)} km {t('kmToService')}</Text>
       </View>
 
       {isWarning && (
@@ -58,16 +63,16 @@ export function KmBar({ currentKm, lastServiceKm, nextServiceKm, onUpdatePress }
           />
           <Text style={[s.alertText, { color: remaining <= 0 ? Colors.urgent : Colors.warning }]}>
             {remaining <= 0
-              ? 'Service depășit cu ' + Math.abs(remaining).toLocaleString('ro-RO') + ' km'
+              ? 'Service depășit cu ' + Math.abs(remaining).toLocaleString(language) + ' km'
               : 'Service recomandat în curând'}
           </Text>
         </View>
       )}
-    </View>
+    </PremiumCard>
   );
 }
 
-const s = StyleSheet.create({
+const getStyles = (Colors: any) => StyleSheet.create({
   alert: {
     alignItems: 'center',
     borderRadius: 8,
@@ -103,19 +108,16 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   track: {
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: 'rgba(0,0,0,0.4)',
     borderRadius: 4,
     height: 6,
     marginBottom: 8,
     overflow: 'hidden',
   },
   wrap: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
     marginBottom: Spacing.lg,
     marginHorizontal: Spacing.lg,
     padding: Spacing.md,
+    borderColor: Colors.border,
   },
 });

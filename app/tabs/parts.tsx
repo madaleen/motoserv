@@ -1,10 +1,13 @@
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
-import { useEffect, useState } from 'react';
+import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
+import { useEffect, useState, useMemo } from 'react';
 import { router } from 'expo-router';
 import { supabase, PartLog } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
-import { Colors, Spacing, Radius, Typography } from '@/constants/theme';
+import { Spacing, Radius, Typography, useThemeColors } from '@/constants/theme';
 import { DEFAULT_PARTS, getPartStatus, estimateWeeks, PartStatus } from '@/constants/parts';
+import { useTranslation } from '@/i18n';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { AnimatedButton } from '@/components/AnimatedButton';
 
 type PartDisplay = {
   id?: string;
@@ -19,6 +22,10 @@ type PartDisplay = {
 };
 
 export default function PartsScreen() {
+  const { t, language } = useTranslation();
+  const Colors = useThemeColors();
+  const s = useMemo(() => getStyles(Colors), [Colors]);
+
   const { vehicle, currentKm } = useStore();
   const [parts, setParts] = useState<PartDisplay[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -79,18 +86,13 @@ export default function PartsScreen() {
   function getStatusColors(status: PartStatus) {
     switch (status) {
       case 'urgent':
-        return { fill: Colors.urgent, bg: Colors.urgentBg, text: 'URGENT', border: '#7f1f1f' };
+        return { color: Colors.urgent, text: t('statusUrgent') };
       case 'warning':
-        return { fill: Colors.warning, bg: Colors.warningBg, text: 'ATENȚIE', border: '#6b4000' };
+        return { color: Colors.warning, text: t('statusWarning') };
       case 'soon':
-        return {
-          fill: Colors.blue,
-          bg: Colors.blueDark,
-          text: 'ÎN CURÂND',
-          border: Colors.blueBorder,
-        };
+        return { color: Colors.blue, text: t('statusSoon') };
       default:
-        return { fill: Colors.success, bg: Colors.successBg, text: 'OK', border: '#1a5c38' };
+        return { color: Colors.success, text: t('statusOk') };
     }
   }
 
@@ -98,156 +100,163 @@ export default function PartsScreen() {
     <ScrollView
       style={s.container}
       contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.blue} />
       }
     >
-      <View style={s.header}>
-        <Text style={s.title}>Stare piese</Text>
-        <TouchableOpacity style={s.updateKmBtn} onPress={() => router.push('/modals/km-update')}>
-          <Text style={s.updateKmBtnText}>+ Actualizează km</Text>
-        </TouchableOpacity>
-      </View>
+      <Animated.View entering={FadeInDown.duration(500)} style={s.header}>
+        <Text style={s.title}>{t('parts')}</Text>
+        <AnimatedButton
+          title={t('updateKm')?.replace('✏️ ', '')}
+          variant="secondary"
+          onPress={() => router.push('/modals/km-update')}
+          style={{ paddingVertical: 8, paddingHorizontal: 12 }}
+          textStyle={{ fontSize: 11 }}
+        />
+      </Animated.View>
 
       {/* Summary chips */}
-      <View style={s.chips}>
+      <Animated.View entering={FadeInUp.delay(100).duration(500)} style={s.chips}>
         <View style={s.chip}>
           <Text style={[s.chipVal, { color: Colors.urgent }]}>{urgentCount}</Text>
-          <Text style={s.chipLbl}>urgente</Text>
+          <Text style={s.chipLbl}>{t('urgentPlural')}</Text>
         </View>
+        <View style={s.chipDivider} />
         <View style={s.chip}>
           <Text style={[s.chipVal, { color: Colors.warning }]}>{warningCount}</Text>
-          <Text style={s.chipLbl}>atenție</Text>
+          <Text style={s.chipLbl}>{t('warningPlural')}</Text>
         </View>
+        <View style={s.chipDivider} />
         <View style={s.chip}>
-          <Text style={s.chipVal}>{currentKm.toLocaleString('ro-RO')}</Text>
-          <Text style={s.chipLbl}>km curenți</Text>
+          <Text style={s.chipVal}>{currentKm.toLocaleString(language)}</Text>
+          <Text style={s.chipLbl}>{t('currentKmLabel')}</Text>
         </View>
-      </View>
+      </Animated.View>
 
-      {/* Parts list */}
-      {parts.map((part) => {
-        const sc = getStatusColors(part.status);
-        const weeks = part.remaining > 0 ? estimateWeeks(part.remaining) : 0;
-        return (
-          <View
-            key={part.name}
-            style={[s.card, { borderColor: part.status !== 'ok' ? sc.border : Colors.border }]}
-          >
-            <View style={s.cardTop}>
-              <View style={s.nameRow}>
-                <Text style={s.icon}>{part.icon}</Text>
-                <Text style={s.partName}>{part.name}</Text>
+      <Animated.View entering={FadeInUp.delay(200).duration(500)} style={s.listContainer}>
+        {parts.map((part, index) => {
+          const sc = getStatusColors(part.status);
+          const weeks = part.remaining > 0 ? estimateWeeks(part.remaining) : 0;
+          return (
+            <View key={part.name} style={[s.listItem, index === parts.length - 1 && s.listLastItem]}>
+              <View style={s.itemTop}>
+                <View style={s.nameRow}>
+                  <Text style={s.icon}>{part.icon}</Text>
+                  <Text style={s.partName}>{part.name}</Text>
+                </View>
+                <Text style={[s.statusText, { color: sc.color }]}>{sc.text}</Text>
               </View>
-              <View style={[s.badge, { backgroundColor: sc.bg, borderColor: sc.border }]}>
-                <Text style={[s.badgeText, { color: sc.fill }]}>{sc.text}</Text>
+
+              <View style={s.metaRow}>
+                <Text style={s.metaText}>
+                  {t('changeAt', { km: part.nextKm.toLocaleString(language) })}
+                  {weeks > 0 ? `  ·  ${t('weeksRemaining', { weeks })}` : ''}
+                </Text>
+                <Text style={[s.remaining, { color: sc.color }]}>
+                  {part.remaining <= 0
+                    ? t('kmExceeded', { km: Math.abs(part.remaining).toLocaleString(language) })
+                    : t('kmRemaining', { km: part.remaining.toLocaleString(language) })}
+                </Text>
+              </View>
+
+              <View style={s.track}>
+                <View style={[s.fill, { width: `${part.progress}%`, backgroundColor: sc.color }]} />
               </View>
             </View>
-
-            {/* Progress bar */}
-            <View style={s.track}>
-              <View style={[s.fill, { width: `${part.progress}%`, backgroundColor: sc.fill }]} />
-            </View>
-
-            <View style={s.cardBottom}>
-              <Text style={s.metaText}>
-                Schimb la {part.nextKm.toLocaleString('ro-RO')} km
-                {weeks > 0 ? `  ·  ~${weeks} săpt.` : ''}
-              </Text>
-              <Text style={[s.remaining, { color: sc.fill }]}>
-                {part.remaining <= 0
-                  ? `${Math.abs(part.remaining).toLocaleString('ro-RO')} km depășit`
-                  : `${part.remaining.toLocaleString('ro-RO')} km rămași`}
-              </Text>
-            </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </Animated.View>
     </ScrollView>
   );
 }
 
-const s = StyleSheet.create({
-  badge: {
-    borderRadius: 5,
-    borderWidth: 0.5,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-  },
-  badgeText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
-    marginBottom: Spacing.sm,
-    marginHorizontal: Spacing.lg,
-    padding: Spacing.md,
-  },
-  cardBottom: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  cardTop: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  chip: {
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderRadius: Radius.sm,
-    borderWidth: 0.5,
-    flex: 1,
-    padding: 10,
-  },
-
-  chipLbl: {
-    color: Colors.textMuted,
-    fontSize: 8,
-    letterSpacing: 0.5,
-    marginTop: 2,
-    textTransform: 'uppercase',
-  },
-  chipVal: { color: Colors.text, fontSize: 14, fontWeight: '600' },
-  chips: {
-    flexDirection: 'row',
-    gap: 8,
-    padding: Spacing.lg,
-  },
+const getStyles = (Colors: any) => StyleSheet.create({
   container: { backgroundColor: Colors.background, flex: 1 },
-
   content: { paddingBottom: 40 },
-  fill: { borderRadius: 3, height: '100%' },
   header: {
-    alignItems: 'flex-end',
-    backgroundColor: '#111',
-    borderBottomColor: Colors.border,
-    borderBottomWidth: 0.5,
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    borderBottomWidth: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: Spacing.lg,
     paddingHorizontal: Spacing.xl,
     paddingTop: 60,
   },
-  icon: { fontSize: 16 },
-  metaText: { color: Colors.textMuted, flex: 1, fontSize: 9 },
-  nameRow: { alignItems: 'center', flexDirection: 'row', flex: 1, gap: 8 },
-  partName: { color: Colors.text, flex: 1, fontSize: 12, fontWeight: '500' },
-  remaining: { fontSize: 10, fontWeight: '600' },
-  title: { ...Typography.h2 },
-  track: {
-    backgroundColor: Colors.surfaceElevated,
-    borderRadius: 3,
-    height: 5,
-    marginBottom: 8,
+  title: { ...Typography.h1, color: Colors.text },
+
+  chips: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: Spacing.lg,
+    marginBottom: Spacing.xl,
+    padding: Spacing.lg,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
+  },
+  chip: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  chipDivider: {
+    width: StyleSheet.hairlineWidth,
+    height: 30,
+    backgroundColor: Colors.border,
+  },
+  chipVal: { color: Colors.text, fontSize: 18, fontWeight: '700' },
+  chipLbl: {
+    color: Colors.textMuted,
+    fontSize: 9,
+    letterSpacing: 1,
+    marginTop: 4,
+    textTransform: 'uppercase',
+  },
+
+  listContainer: {
+    marginHorizontal: Spacing.lg,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
     overflow: 'hidden',
   },
-  updateKmBtn: {
-    backgroundColor: Colors.blueDark,
-    borderColor: Colors.blueBorder,
-    borderRadius: Radius.sm,
-    borderWidth: 0.5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  listItem: {
+    padding: Spacing.lg,
+    borderBottomColor: Colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  updateKmBtnText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
+  listLastItem: {
+    borderBottomWidth: 0,
+  },
+  itemTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  nameRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  icon: { fontSize: 16 },
+  partName: { color: Colors.text, fontSize: 15, fontWeight: '600' },
+  statusText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  metaText: { color: Colors.textSecondary, fontSize: 12, fontWeight: '500' },
+  remaining: { fontSize: 12, fontWeight: '600' },
+
+  track: {
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: 2,
+    height: 4,
+    overflow: 'hidden',
+  },
+  fill: { borderRadius: 2, height: '100%' },
 });

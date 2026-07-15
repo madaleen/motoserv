@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
+    "start": "node init && expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "build:android": "eas build --platform android",
-    "build:ios": "eas build --platform ios",
+    "build:android": "node init && eas build --platform android",
+    "build:ios": "node init && eas build --platform ios",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
@@ -16,6 +16,7 @@
     "ci": "npm ci && npm run lint && npm run typecheck"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@stripe/stripe-react-native": "0.50.3",
     "@supabase/supabase-js": "^2.43.0",
@@ -23,6 +24,7 @@
     "expo": "^54.0.34",
     "expo-apple-authentication": "~8.0.8",
     "expo-auth-session": "~7.0.11",
+    "expo-blur": "~15.0.8",
     "expo-build-properties": "~1.0.10",
     "expo-constants": "~18.0.13",
     "expo-crypto": "~15.0.9",
@@ -57,16 +59,16 @@
   "devDependencies": {
     "@babel/core": "^7.24.0",
     "@types/react": "~19.1.10",
-    "typescript": "~5.9.2",
-    "eslint": "^8.45.0",
-    "@typescript-eslint/parser": "^6.8.0",
     "@typescript-eslint/eslint-plugin": "^6.8.0",
+    "@typescript-eslint/parser": "^6.8.0",
+    "eslint": "^8.45.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-react": "^7.32.2",
     "eslint-plugin-react-native": "^4.0.0",
-    "prettier": "^3.0.0",
     "husky": "^8.0.0",
-    "lint-staged": "^14.0.0"
+    "lint-staged": "^14.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~5.9.2"
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx|json|md)": [

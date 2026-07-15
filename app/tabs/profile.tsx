@@ -8,7 +8,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { router, usePathname } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
@@ -17,12 +17,67 @@ import { DeviceBridge } from '../modals/bluetooth-scan';
 import { TrackingEngine } from '@/lib/tracking-engine';
 import { useTranslation, LANGUAGES } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeInDown, FadeInUp, Layout } from 'react-native-reanimated';
+import { AnimatedButton } from '@/components/AnimatedButton';
+
+function InfoRow({ label, value, s, isLast = false }: { label: string; value: string; s: any; isLast?: boolean }) {
+  return (
+    <View style={[s.infoRow, isLast && s.lastRow]}>
+      <Text style={s.infoLabel}>{label}</Text>
+      <Text style={s.infoValue}>{value}</Text>
+    </View>
+  );
+}
+
+function Section({ title, children, delay, s }: { title: string; children: React.ReactNode; delay: number; s: any }) {
+  return (
+    <Animated.View entering={FadeInUp.delay(delay).duration(600)} layout={Layout.springify()} style={s.section}>
+      <Text style={s.sectionTitle}>{title}</Text>
+      <View style={s.sectionCard}>
+        {children}
+      </View>
+    </Animated.View>
+  );
+}
+
+function ToggleRow({
+  label,
+  sub,
+  value,
+  onChange,
+  s,
+  Colors,
+  isLast = false,
+}: {
+  label: string;
+  sub: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+  s: any;
+  Colors: any;
+  isLast?: boolean;
+}) {
+  return (
+    <View style={[s.toggleRow, isLast && s.lastRow]}>
+      <View style={{ flex: 1 }}>
+        <Text style={s.toggleLabel}>{label}</Text>
+        <Text style={s.toggleSub}>{sub}</Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ false: Colors.border, true: Colors.success }}
+        thumbColor="#fff"
+      />
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
   const { t, language } = useTranslation();
   const setLanguage = useStore((state) => state.setLanguage);
   const Colors = useThemeColors();
-  const s = getStyles(Colors);
+  const s = useMemo(() => getStyles(Colors), [Colors]);
 
   const {
     user,
@@ -47,7 +102,6 @@ export default function ProfileScreen() {
       const device = DeviceBridge.selectedDevice;
       DeviceBridge.selectedDevice = null;
 
-      // Update bluetooth_id in Supabase
       supabase
         .from('vehicles')
         .update({ bluetooth_id: device.id })
@@ -92,51 +146,6 @@ export default function ProfileScreen() {
     ]);
   }
 
-  function InfoRow({ label, value }: { label: string; value: string }) {
-    return (
-      <View style={s.infoRow}>
-        <Text style={s.infoLabel}>{label}</Text>
-        <Text style={s.infoValue}>{value}</Text>
-      </View>
-    );
-  }
-
-  function Section({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-      <View style={s.section}>
-        <Text style={s.sectionTitle}>{title}</Text>
-        <View style={s.sectionCard}>{children}</View>
-      </View>
-    );
-  }
-
-  function ToggleRow({
-    label,
-    sub,
-    value,
-    onChange,
-  }: {
-    label: string;
-    sub: string;
-    value: boolean;
-    onChange: (v: boolean) => void;
-  }) {
-    return (
-      <View style={s.toggleRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.toggleLabel}>{label}</Text>
-          <Text style={s.toggleSub}>{sub}</Text>
-        </View>
-        <Switch
-          value={value}
-          onValueChange={onChange}
-          trackColor={{ false: Colors.border, true: Colors.blue }}
-          thumbColor="#fff"
-        />
-      </View>
-    );
-  }
-
   const lastUpdated = vehicle?.km_updated_at
     ? new Date(vehicle.km_updated_at).toLocaleDateString(language, {
         day: 'numeric',
@@ -146,72 +155,74 @@ export default function ProfileScreen() {
     : '—';
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content}>
+    <ScrollView style={s.container} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       {/* Header */}
-      <View style={s.header}>
-        <Text style={s.headerSub}>MOTOSERV</Text>
-        <Text style={s.headerTitle}>{t('myProfile')}</Text>
-      </View>
+      <Animated.View entering={FadeInDown.duration(600).delay(100)} style={s.header}>
+        <Text style={s.headerTitle}>{t('profileTab')}</Text>
+      </Animated.View>
 
       {/* Avatar card */}
-      <View style={s.avatarCard}>
-        <View style={s.avatarRing}>
-          <Text style={s.avatarText}>{initials}</Text>
+      <Animated.View entering={FadeInUp.duration(600).delay(200)}>
+        <View style={s.avatarCard}>
+          <View style={s.avatarRing}>
+            <Text style={s.avatarText}>{initials}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.displayName}>{displayName}</Text>
+            <Text style={s.email}>{user?.email ?? '—'}</Text>
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.displayName}>{displayName}</Text>
-          <Text style={s.email}>{user?.email ?? '—'}</Text>
-          {user?.app_metadata?.provider && (
-            <View style={s.providerBadge}>
-              <Text style={s.providerText}>via {user.app_metadata.provider}</Text>
-            </View>
-          )}
-        </View>
-      </View>
+      </Animated.View>
 
       {/* Vehicle */}
-      <Section title={t('myMotorcycle')}>
+      <Section title={t('myMotorcycle')} delay={300} s={s}>
         {vehicle ? (
           <>
-            <InfoRow label={t('brandModel')} value={`${vehicle.make} ${vehicle.model}`} />
-            <InfoRow label={t('manufacturingYear')} value={vehicle.year?.toString() ?? '—'} />
-            <InfoRow label="VIN" value={vehicle.vin || '—'} />
+            <InfoRow label={t('brandModel')} value={`${vehicle.make} ${vehicle.model}`} s={s} />
+            <InfoRow label={t('manufacturingYear')} value={vehicle.year?.toString() ?? '—'} s={s} />
+            <InfoRow label="VIN" value={vehicle.vin || '—'} s={s} />
             <InfoRow
               label={t('currentKm')}
               value={`${vehicle.current_km?.toLocaleString(language)} km`}
+              s={s}
             />
-            <InfoRow label={t('updated')} value={lastUpdated} />
-            <TouchableOpacity style={s.editBtn} onPress={() => router.push('/modals/km-update')}>
-              <Ionicons name="create-outline" size={14} color={Colors.blue} style={{ marginRight: 6 }} />
-              <Text style={s.editBtnText}>{t('updateKm')}</Text>
-            </TouchableOpacity>
+            <InfoRow label={t('updated')} value={lastUpdated} s={s} isLast />
+            <AnimatedButton
+              title={t('updateKm')?.replace('✏️ ', '')}
+              onPress={() => router.push('/modals/km-update')}
+              variant="secondary"
+              icon="speedometer-outline"
+              style={{ margin: Spacing.md }}
+              textStyle={{ fontSize: 13 }}
+            />
           </>
         ) : (
           <View style={s.emptyCard}>
             <Text style={s.emptyText}>{t('noMotorcycleAdded')}</Text>
-            <TouchableOpacity style={s.addBtn} onPress={() => router.replace('/setup/vehicle')}>
-              <Text style={s.addBtnText}>{t('addMotorcycleBtn')}</Text>
-            </TouchableOpacity>
+            <AnimatedButton
+              title={t('addMotorcycleBtn')}
+              onPress={() => router.replace('/setup/vehicle')}
+            />
           </View>
         )}
       </Section>
 
       {/* Workshop */}
       {workshop && (
-        <Section title={t('myWorkshop')}>
-          <InfoRow label={t('workshopName')} value={workshop.name} />
-          {workshop.address && <InfoRow label={t('address')} value={workshop.address} />}
-          {workshop.phone && <InfoRow label={t('phone')} value={workshop.phone} />}
-          {workshop.email && <InfoRow label={t('email')} value={workshop.email} />}
+        <Section title={t('myWorkshop')} delay={400} s={s}>
+          <InfoRow label={t('workshopName')} value={workshop.name} s={s} />
+          {workshop.address && <InfoRow label={t('address')} value={workshop.address} s={s} />}
+          {workshop.phone && <InfoRow label={t('phone')} value={workshop.phone} s={s} />}
+          {workshop.email && <InfoRow label={t('email')} value={workshop.email} s={s} isLast />}
         </Section>
       )}
 
       {/* Bluetooth & Tracking */}
       {vehicle && (
-        <Section title={t('btAndTracking')}>
+        <Section title={t('btAndTracking')} delay={500} s={s}>
           {vehicle.bluetooth_id ? (
             <>
-              <View style={s.btStatusRow}>
+              <View style={[s.btStatusRow, s.lastRow]}>
                 <View style={s.btStatusLeft}>
                   <View style={[s.btStatusDot, bluetoothConnected ? s.btDotOn : s.btDotOff]} />
                   <View>
@@ -231,16 +242,16 @@ export default function ProfileScreen() {
                   color={bluetoothConnected ? Colors.success : Colors.textMuted}
                 />
               </View>
-              <View style={s.toggleDivider} />
               <View style={s.btActions}>
-                <TouchableOpacity
-                  style={s.btActionBtn}
+                <AnimatedButton
+                  title={t('btChangeDevice')}
                   onPress={() => router.push('/modals/bluetooth-scan')}
-                >
-                  <Text style={s.btActionText}>{t('btChangeDevice')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[s.btActionBtn, s.btActionDanger]}
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  textStyle={{ fontSize: 11 }}
+                />
+                <AnimatedButton
+                  title={t('btDisconnect')}
                   onPress={() => {
                     Alert.alert(t('btDisconnectTitle'), t('btDisconnectDesc'), [
                       { text: t('cancel'), style: 'cancel' },
@@ -258,19 +269,20 @@ export default function ProfileScreen() {
                       },
                     ]);
                   }}
-                >
-                  <Text style={[s.btActionText, { color: Colors.urgent }]}>
-                    {t('btDisconnect')}
-                  </Text>
-                </TouchableOpacity>
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  textStyle={{ fontSize: 11, color: Colors.urgent }}
+                />
               </View>
             </>
           ) : (
             <TouchableOpacity
-              style={s.btConnectCard}
+              style={[s.btConnectCard, s.lastRow]}
               onPress={() => router.push('/modals/bluetooth-scan')}
             >
-              <Ionicons name="bluetooth" size={24} color={Colors.blue} />
+              <View style={s.btConnectIconWrap}>
+                <Ionicons name="bluetooth-outline" size={20} color={Colors.blue} />
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.btConnectTitle}>{t('btConnectTitle')}</Text>
                 <Text style={s.btConnectSub}>{t('btConnectDesc')}</Text>
@@ -282,7 +294,7 @@ export default function ProfileScreen() {
       )}
 
       {/* Language & Style Settings Section */}
-      <Section title={t('language') || 'SETTINGS'}>
+      <Section title={t('language') || 'SETTINGS'} delay={600} s={s}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -303,73 +315,78 @@ export default function ProfileScreen() {
             );
           })}
         </ScrollView>
-        <View style={s.toggleDivider} />
         <ToggleRow
           label={t('darkMode')}
           sub={t('darkModeDesc')}
           value={theme === 'dark'}
           onChange={(val) => setTheme(val ? 'dark' : 'light')}
+          s={s}
+          Colors={Colors}
+          isLast
         />
       </Section>
 
       {/* Notifications */}
-      <Section title={t('notifications')}>
+      <Section title={t('notifications')} delay={700} s={s}>
         <ToggleRow
           label={t('notifAppointments')}
           sub={t('notifAppointmentsDesc')}
           value={notifications}
           onChange={setNotifications}
+          s={s}
+          Colors={Colors}
         />
-        <View style={s.toggleDivider} />
         <ToggleRow
           label={t('notifKmReminder')}
           sub={t('notifKmReminderDesc')}
           value={kmReminders}
           onChange={setKmReminders}
+          s={s}
+          Colors={Colors}
+          isLast
         />
       </Section>
 
       {/* Account */}
-      <Section title={t('account')}>
+      <Section title={t('account')} delay={800} s={s}>
         <TouchableOpacity
           style={s.menuRow}
           onPress={() => Alert.alert(t('terms'), 'Deschide termenii și condițiile.')}
         >
           <Text style={s.menuRowText}>{t('terms')}</Text>
-          <Text style={s.menuRowArrow}>›</Text>
+          <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
         </TouchableOpacity>
-        <View style={s.toggleDivider} />
         <TouchableOpacity
           style={s.menuRow}
           onPress={() => Alert.alert(t('privacy'), 'Politica de confidențialitate.')}
         >
           <Text style={s.menuRowText}>{t('privacy')}</Text>
-          <Text style={s.menuRowArrow}>›</Text>
+          <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
         </TouchableOpacity>
-        <View style={s.toggleDivider} />
         <TouchableOpacity
-          style={s.menuRow}
+          style={[s.menuRow, s.lastRow]}
           onPress={() => Alert.alert(t('appVersion'), 'MotoServ v1.0.0')}
         >
           <Text style={s.menuRowText}>{t('appVersion')}</Text>
-          <Text style={[s.menuRowArrow, { color: Colors.textMuted, fontSize: 12 }]}>v1.0.0</Text>
+          <Text style={s.menuVersion}>v1.0.0</Text>
         </TouchableOpacity>
       </Section>
 
       {/* Sign out */}
-      <TouchableOpacity
-        style={[s.signOutBtn, signingOut && { opacity: 0.5 }]}
-        onPress={signOut}
-        disabled={signingOut}
-      >
-        {signingOut ? (
-          <ActivityIndicator color={Colors.urgent} size="small" />
-        ) : (
-          <Text style={s.signOutText}>{t('signOut')}</Text>
+      <Animated.View entering={FadeInUp.duration(600).delay(900)}>
+        <AnimatedButton
+          title={signingOut ? '' : t('signOut')}
+          onPress={signOut}
+          variant="secondary"
+          icon="log-out-outline"
+          disabled={signingOut}
+          style={{ marginHorizontal: Spacing.lg, marginBottom: Spacing.xl }}
+          textStyle={{ color: Colors.urgent }}
+        />
+        {signingOut && (
+          <ActivityIndicator color={Colors.urgent} size="small" style={{ position: 'absolute', alignSelf: 'center', top: 16 }} />
         )}
-      </TouchableOpacity>
-
-      <Text style={s.buildInfo}>{t('buildInfo')}</Text>
+      </Animated.View>
     </ScrollView>
   );
 }
@@ -380,185 +397,135 @@ const getStyles = (Colors: any) =>
     content: { paddingBottom: 40 },
 
     header: {
-      backgroundColor: Colors.surfaceElevated,
-      borderBottomColor: Colors.border,
-      borderBottomWidth: 0.5,
+      backgroundColor: 'transparent',
       paddingBottom: Spacing.lg,
       paddingHorizontal: Spacing.xl,
       paddingTop: 60,
     },
-    headerSub: { ...Typography.label, color: Colors.blue, marginBottom: 2 },
-    headerTitle: { ...Typography.h2, color: Colors.text },
+    headerTitle: { ...Typography.h1, color: Colors.text },
 
     avatarCard: {
-      alignItems: 'center',
-      backgroundColor: Colors.surface,
-      borderColor: Colors.border,
-      borderRadius: Radius.md,
-      borderWidth: 0.5,
       flexDirection: 'row',
-      gap: 14,
-      margin: Spacing.lg,
+      alignItems: 'center',
+      gap: 16,
+      marginHorizontal: Spacing.lg,
+      marginBottom: Spacing.xl,
       padding: Spacing.lg,
+      backgroundColor: Colors.surface,
+      borderRadius: Radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: Colors.border,
     },
     avatarRing: {
       alignItems: 'center',
-      backgroundColor: Colors.blueDark,
-      borderColor: Colors.blue,
-      borderRadius: 28,
-      borderWidth: 2,
-      height: 56,
+      backgroundColor: Colors.surfaceElevated,
+      borderRadius: 30,
+      height: 60,
       justifyContent: 'center',
-      width: 56,
+      width: 60,
     },
-    avatarText: { color: Colors.blue, fontSize: 18, fontWeight: '700' },
-    displayName: { ...Typography.h3, color: Colors.text, marginBottom: 2 },
-    email: { color: Colors.textSecondary, fontSize: 12 },
-    providerBadge: {
-      alignSelf: 'flex-start',
-      backgroundColor: Colors.blueDark,
-      borderRadius: 4,
-      marginTop: 4,
-      paddingHorizontal: 7,
-      paddingVertical: 2,
-    },
-    providerText: { color: Colors.blue, fontSize: 9, fontWeight: '600' },
+    avatarText: { color: Colors.text, fontSize: 20, fontWeight: '700' },
+    displayName: { ...Typography.h2, fontSize: 18, color: Colors.text, marginBottom: 2 },
+    email: { color: Colors.textSecondary, fontSize: 13, fontWeight: '500' },
 
-    section: { marginBottom: Spacing.lg, marginHorizontal: Spacing.lg },
-    sectionTitle: { ...Typography.label, color: Colors.textMuted, marginBottom: 8 },
+    section: { marginBottom: Spacing.xl, marginHorizontal: Spacing.lg },
+    sectionTitle: { ...Typography.label, color: Colors.textMuted, marginBottom: 8, marginLeft: 4 },
     sectionCard: {
       backgroundColor: Colors.surface,
-      borderColor: Colors.border,
       borderRadius: Radius.md,
-      borderWidth: 0.5,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: Colors.border,
       overflow: 'hidden',
     },
 
     infoRow: {
       borderBottomColor: Colors.border,
-      borderBottomWidth: 0.5,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: 11,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: 16,
     },
-    infoLabel: { color: Colors.textSecondary, fontSize: 12 },
-    infoValue: { color: Colors.text, flex: 1, fontSize: 12, fontWeight: '500', textAlign: 'right' },
-
-    editBtn: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'center',
-      backgroundColor: Colors.blueDark,
-      borderColor: Colors.blueBorder,
-      borderRadius: Radius.sm,
-      borderWidth: 0.5,
-      margin: Spacing.md,
-      padding: 10,
-    },
-    editBtnText: { color: Colors.blue, fontSize: 12, fontWeight: '500' },
+    lastRow: { borderBottomWidth: 0 },
+    infoLabel: { color: Colors.text, fontSize: 14, fontWeight: '500' },
+    infoValue: { color: Colors.textSecondary, flex: 1, fontSize: 14, fontWeight: '400', textAlign: 'right' },
 
     emptyCard: { alignItems: 'center', padding: Spacing.xl },
-    emptyText: { color: Colors.textMuted, fontSize: 13, marginBottom: 12 },
-    addBtn: {
-      backgroundColor: Colors.blue,
-      borderRadius: Radius.sm,
-      paddingHorizontal: 16,
-      paddingVertical: 9,
-    },
-    addBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
+    emptyText: { color: Colors.textMuted, fontSize: 14, marginBottom: 16, fontWeight: '500' },
 
     toggleRow: {
       alignItems: 'center',
       flexDirection: 'row',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: 12,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: 14,
+      borderBottomColor: Colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
     },
-    toggleLabel: { color: Colors.text, fontSize: 13, marginBottom: 2 },
-    toggleSub: { color: Colors.textMuted, fontSize: 11 },
-    toggleDivider: { backgroundColor: Colors.border, height: 0.5, marginHorizontal: Spacing.md },
+    toggleLabel: { color: Colors.text, fontSize: 14, fontWeight: '500', marginBottom: 2 },
+    toggleSub: { color: Colors.textMuted, fontSize: 12 },
 
     menuRow: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: 14,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: 16,
+      borderBottomColor: Colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
     },
-    menuRowText: { color: Colors.text, fontSize: 13 },
-    menuRowArrow: { color: Colors.textMuted, fontSize: 18 },
+    menuRowText: { color: Colors.text, fontSize: 14, fontWeight: '500' },
+    menuVersion: { color: Colors.textMuted, fontSize: 13 },
 
-    signOutBtn: {
-      alignItems: 'center',
-      backgroundColor: Colors.urgentBg,
-      borderColor: Colors.border,
-      borderRadius: Radius.sm,
-      borderWidth: 0.5,
-      marginBottom: Spacing.lg,
-      marginHorizontal: Spacing.lg,
-      padding: 14,
-    },
-    signOutText: { color: Colors.urgent, fontSize: 14, fontWeight: '600' },
-
-    // Bluetooth management
     btStatusRow: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: 12,
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: 16,
+      borderBottomColor: Colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
     },
-    btStatusLeft: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+    btStatusLeft: { alignItems: 'center', flexDirection: 'row', gap: 12 },
     btStatusDot: { borderRadius: 4, height: 8, width: 8 },
     btDotOn: { backgroundColor: Colors.success },
     btDotOff: { backgroundColor: Colors.textMuted },
-    btStatusLabel: { color: Colors.text, fontSize: 13, fontWeight: '500' },
-    btStatusId: { color: Colors.textMuted, fontFamily: 'monospace', fontSize: 9, marginTop: 1 },
+    btStatusLabel: { color: Colors.text, fontSize: 14, fontWeight: '500' },
+    btStatusId: { color: Colors.textMuted, fontFamily: 'monospace', fontSize: 10, marginTop: 4, letterSpacing: 1 },
     btActions: {
-      flexDirection: 'row',
-      gap: 8,
-      padding: Spacing.md,
-    },
-    btActionBtn: {
-      alignItems: 'center',
-      backgroundColor: Colors.blueDark,
-      borderColor: Colors.blueBorder,
-      borderRadius: Radius.sm,
-      borderWidth: 0.5,
-      flex: 1,
-      padding: 10,
-    },
-    btActionDanger: {
-      backgroundColor: Colors.urgentBg,
-      borderColor: Colors.border,
-    },
-    btActionText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
-    btConnectCard: {
-      alignItems: 'center',
       flexDirection: 'row',
       gap: 12,
       padding: Spacing.md,
+      paddingTop: 0,
     },
-    btConnectTitle: { color: Colors.text, fontSize: 13, fontWeight: '600' },
-    btConnectSub: { color: Colors.textMuted, fontSize: 11, marginTop: 1 },
-    btConnectAction: { color: Colors.blue, fontSize: 10, fontWeight: '700' },
+    btConnectCard: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 16,
+      padding: Spacing.lg,
+    },
+    btConnectIconWrap: {
+      backgroundColor: Colors.surfaceElevated,
+      padding: 10,
+      borderRadius: 10,
+    },
+    btConnectTitle: { color: Colors.text, fontSize: 14, fontWeight: '500' },
+    btConnectSub: { color: Colors.textMuted, fontSize: 12, marginTop: 2 },
+    btConnectAction: { color: Colors.blue, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
 
-    // Horizontal scroll selector
     langScroll: {
       padding: Spacing.md,
-      gap: 10,
+      gap: 8,
+      borderBottomColor: Colors.border,
+      borderBottomWidth: StyleSheet.hairlineWidth,
     },
     langTab: {
       paddingVertical: 8,
       paddingHorizontal: 16,
-      borderRadius: 20,
-      borderWidth: 0.5,
-      borderColor: Colors.border,
+      borderRadius: Radius.round,
       backgroundColor: Colors.surfaceElevated,
     },
     langTabActive: {
-      backgroundColor: Colors.blueDark,
-      borderColor: Colors.blue,
+      backgroundColor: Colors.text,
     },
     langTabText: {
       color: Colors.textSecondary,
@@ -566,14 +533,7 @@ const getStyles = (Colors: any) =>
       fontWeight: '500',
     },
     langTabTextActive: {
-      color: Colors.blue,
+      color: Colors.background,
       fontWeight: '600',
-    },
-
-    buildInfo: {
-      color: Colors.textMuted,
-      fontSize: 10,
-      marginBottom: 20,
-      textAlign: 'center',
     },
   });

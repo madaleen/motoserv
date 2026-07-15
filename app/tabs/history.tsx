@@ -1,13 +1,34 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { router } from 'expo-router';
 import { supabase, Appointment } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
-import { Colors, Spacing, Radius, Typography } from '@/constants/theme';
+import { Spacing, Radius, Typography, useThemeColors } from '@/constants/theme';
 import { format } from 'date-fns';
-import { ro } from 'date-fns/locale';
+import { ro, enUS, de, es, it, nl, fr, pt } from 'date-fns/locale';
+import { useTranslation } from '@/i18n';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { PremiumCard } from '@/components/PremiumCard';
+import { Ionicons } from '@expo/vector-icons';
+
+const getLocale = (lang: string) => {
+  switch (lang) {
+    case 'en': return enUS;
+    case 'de': return de;
+    case 'es': return es;
+    case 'it': return it;
+    case 'nl': return nl;
+    case 'fr': return fr;
+    case 'pt': return pt;
+    default: return ro;
+  }
+};
 
 export default function HistoryScreen() {
+  const { t, language } = useTranslation();
+  const Colors = useThemeColors();
+  const s = useMemo(() => getStyles(Colors), [Colors]);
+  
   const { vehicle } = useStore();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -36,11 +57,11 @@ export default function HistoryScreen() {
   function getStatusStyle(status: string) {
     switch (status) {
       case 'paid':
-        return { bg: Colors.successBg, color: Colors.success, label: 'PLĂTIT' };
+        return { color: Colors.success, label: t('statusPaid') };
       case 'unpaid':
-        return { bg: Colors.urgentBg, color: Colors.urgent, label: 'NEPLĂTIT' };
+        return { color: Colors.urgent, label: t('statusUnpaid') };
       default:
-        return { bg: Colors.surface, color: Colors.textSecondary, label: status.toUpperCase() };
+        return { color: Colors.textMuted, label: status.toUpperCase() };
     }
   }
 
@@ -52,43 +73,64 @@ export default function HistoryScreen() {
     grouped[year].push(a);
   });
 
+  const dateLocale = getLocale(language);
+
   return (
     <ScrollView
       style={s.container}
       contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.blue} />
       }
     >
-      <View style={s.header}>
-        <Text style={s.title}>Istoric service</Text>
-        <Text style={s.subtitle}>{appointments.length} înregistrări</Text>
-      </View>
+      <Animated.View entering={FadeInDown.duration(500)} style={s.header}>
+        <Text style={s.title}>{t('history')}</Text>
+        <Text style={s.subtitle}>{appointments.length} records</Text>
+      </Animated.View>
 
       {Object.keys(grouped)
         .sort((a, b) => Number(b) - Number(a))
-        .map((year) => (
+        .map((year, yearIndex) => (
           <View key={year}>
-            <Text style={s.yearLabel}>{year}</Text>
-            {grouped[year].map((appt) => {
+            <Animated.Text entering={FadeInUp.delay(yearIndex * 100).duration(500)} style={s.yearLabel}>
+              {year}
+            </Animated.Text>
+            
+            {grouped[year].map((appt, apptIndex) => {
               const st = getStatusStyle(appt.payment_status);
               return (
-                <View key={appt.id} style={s.card}>
-                  <View style={s.cardTop}>
-                    <View style={s.cardLeft}>
-                      <Text style={s.cardName}>{appt.service_type}</Text>
-                      <Text style={s.cardDate}>
-                        {format(new Date(appt.scheduled_at), 'd MMM yyyy', { locale: ro })}
-                      </Text>
-                      <Text style={s.cardKm}>
-                        la {appt.km_at_service.toLocaleString('ro-RO')} km
-                      </Text>
-                    </View>
-                    <View style={s.cardRight}>
-                      <Text style={s.cardPrice}>{appt.price} lei</Text>
-                      <View style={[s.badge, { backgroundColor: st.bg }]}>
-                        <Text style={[s.badgeText, { color: st.color }]}>{st.label}</Text>
+                <Animated.View key={appt.id} entering={FadeInUp.delay((yearIndex * 100) + (apptIndex * 50)).duration(500)}>
+                  <PremiumCard intensity={40} style={s.card}>
+                    <View style={s.cardTop}>
+                      <View style={s.cardLeft}>
+                        <Text style={s.cardName}>{appt.service_type}</Text>
+                        <View style={s.metaRow}>
+                          <Ionicons name="calendar-outline" size={12} color={Colors.textMuted} />
+                          <Text style={s.cardDate}>
+                            {format(new Date(appt.scheduled_at), 'd MMM', { locale: dateLocale })}
+                          </Text>
+                          <View style={s.dot} />
+                          <Ionicons name="speedometer-outline" size={12} color={Colors.textMuted} />
+                          <Text style={s.cardKm}>
+                            {appt.km_at_service.toLocaleString(language)} km
+                          </Text>
+                        </View>
                       </View>
+                      <View style={s.cardRight}>
+                        <Text style={s.cardPrice}>{appt.price} lei</Text>
+                        <Text style={[s.paymentStatus, { color: st.color }]}>{st.label}</Text>
+                      </View>
+                    </View>
+
+                    <View style={s.cardBottom}>
+                      {appt.technician ? (
+                        <Text style={s.technician}>
+                          <Ionicons name="person-outline" size={12} color={Colors.textMuted} /> {appt.technician}
+                        </Text>
+                      ) : (
+                        <View />
+                      )}
                       <TouchableOpacity
                         style={s.receiptBtn}
                         onPress={() =>
@@ -98,75 +140,85 @@ export default function HistoryScreen() {
                           })
                         }
                       >
-                        <Text style={s.receiptBtnText}>Chitanță →</Text>
+                        <Text style={s.receiptBtnText}>View Receipt</Text>
+                        <Ionicons name="chevron-forward" size={12} color={Colors.text} />
                       </TouchableOpacity>
                     </View>
-                  </View>
-                  {appt.technician && (
-                    <Text style={s.technician}>Tehnician: {appt.technician}</Text>
-                  )}
-                </View>
+                  </PremiumCard>
+                </Animated.View>
               );
             })}
           </View>
         ))}
 
       {appointments.length === 0 && (
-        <View style={s.empty}>
-          <Text style={s.emptyText}>Niciun service înregistrat încă.</Text>
-        </View>
+        <Animated.View entering={FadeInUp.duration(500)} style={s.empty}>
+          <Ionicons name="time-outline" size={48} color={Colors.textMuted} style={{ marginBottom: 16 }} />
+          <Text style={s.emptyText}>No service history yet.</Text>
+        </Animated.View>
       )}
     </ScrollView>
   );
 }
 
-const s = StyleSheet.create({
-  badge: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3 },
-  badgeText: { fontSize: 8, fontWeight: '700', letterSpacing: 0.8 },
-  card: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
-    marginBottom: Spacing.sm,
-    marginHorizontal: Spacing.lg,
-    padding: Spacing.md,
-  },
-  cardDate: { color: Colors.textMuted, fontSize: 10, marginTop: 3 },
-  cardKm: { color: Colors.textMuted, fontSize: 9, marginTop: 2 },
-
-  cardLeft: { flex: 1 },
-  cardName: { ...Typography.body, fontWeight: '500' },
-  cardPrice: { color: Colors.text, fontSize: 13, fontWeight: '600' },
-  cardRight: { alignItems: 'flex-end', gap: 5 },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
+const getStyles = (Colors: any) => StyleSheet.create({
   container: { backgroundColor: Colors.background, flex: 1 },
   content: { paddingBottom: 40 },
-  empty: { alignItems: 'center', marginTop: 80 },
-  emptyText: { color: Colors.textMuted, fontSize: 13 },
   header: {
-    backgroundColor: '#111',
-    borderBottomColor: Colors.border,
-    borderBottomWidth: 0.5,
+    backgroundColor: 'transparent',
     paddingBottom: Spacing.lg,
     paddingHorizontal: Spacing.xl,
     paddingTop: 60,
   },
-  receiptBtn: {
-    borderColor: Colors.blueBorder,
-    borderRadius: 5,
-    borderWidth: 0.5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  receiptBtnText: { color: Colors.blue, fontSize: 9 },
-  subtitle: { color: Colors.textMuted, fontSize: 11, marginTop: 2 },
-  technician: { color: Colors.textMuted, fontSize: 9, marginTop: 8 },
-  title: { ...Typography.h2 },
+  title: { ...Typography.h1, color: Colors.text },
+  subtitle: { color: Colors.textSecondary, fontSize: 13, marginTop: 4, fontWeight: '500' },
+  
   yearLabel: {
     ...Typography.label,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
     marginHorizontal: Spacing.xl,
     marginTop: Spacing.lg,
+    color: Colors.textMuted,
+    fontSize: 12,
   },
+
+  card: {
+    marginBottom: Spacing.md,
+    marginHorizontal: Spacing.lg,
+    padding: Spacing.lg,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  cardLeft: { flex: 1, paddingRight: 16 },
+  cardName: { ...Typography.h2, fontSize: 18, color: Colors.text, marginBottom: 8 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cardDate: { color: Colors.textSecondary, fontSize: 13, fontWeight: '500' },
+  dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: Colors.border, marginHorizontal: 2 },
+  cardKm: { color: Colors.textSecondary, fontSize: 13, fontWeight: '500' },
+
+  cardRight: { alignItems: 'flex-end', gap: 4 },
+  cardPrice: { color: Colors.text, fontSize: 16, fontWeight: '700' },
+  paymentStatus: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase' },
+
+  cardBottom: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopColor: Colors.border,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  technician: { color: Colors.textMuted, fontSize: 12, fontWeight: '500' },
+  receiptBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+  },
+  receiptBtnText: { color: Colors.text, fontSize: 12, fontWeight: '600' },
+
+  empty: { alignItems: 'center', marginTop: 100 },
+  emptyText: { color: Colors.textSecondary, fontSize: 14 },
 });

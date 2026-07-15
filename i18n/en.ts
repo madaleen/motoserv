@@ -119,6 +119,7 @@ const en: Translations = {
   btScanAgain: 'Scan again',
 
   // Profile
+  profileTab: 'Profile',
   myProfile: 'My Profile',
   myMotorcycle: 'MY MOTORCYCLE',
   brandModel: 'Brand / Model',
@@ -164,12 +165,31 @@ const en: Translations = {
   // Appointments
   appointments: 'Appointments',
   noAppointments: 'No appointments',
+  appointmentsUpcoming: 'Upcoming',
+  appointmentsPast: 'Past',
+  statusPending: 'PENDING',
+  statusConfirmed: 'CONFIRMED',
+  statusCompleted: 'COMPLETED',
+  statusCancelled: 'CANCELLED',
+  statusPaid: 'PAID',
+  statusUnpaid: 'UNPAID',
 
   // History
   history: 'History',
 
   // Parts
   parts: 'Parts',
+  statusUrgent: 'URGENT',
+  statusWarning: 'WARNING',
+  statusSoon: 'SOON',
+  statusOk: 'OK',
+  urgentPlural: 'urgent',
+  warningPlural: 'warning',
+  currentKmLabel: 'current km',
+  changeAt: 'Change at {km} km',
+  weeksRemaining: '~{weeks} wks',
+  kmExceeded: '{km} km exceeded',
+  kmRemaining: '{km} km remaining',
 
   // Data
   incompleteData: 'Incomplete data',

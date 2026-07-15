@@ -5,33 +5,43 @@ import {
   TouchableOpacity,
   StyleSheet,
   RefreshControl,
-  Animated,
+  Image,
+  Dimensions,
+  Animated as RNAnimated,
 } from 'react-native';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { router } from 'expo-router';
-import { supabase, Appointment, Vehicle } from '@/lib/supabase';
+import { supabase, Appointment } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
-import { Colors, Spacing, Radius, Typography } from '@/constants/theme';
-import { KmBar } from '@/components/KmBar';
+import { Spacing, Typography, useThemeColors } from '@/constants/theme';
 import { TrackingEngine } from '@/lib/tracking-engine';
 import { useTranslation } from '@/i18n';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { AnimatedButton } from '@/components/AnimatedButton';
+
+const { width } = Dimensions.get('window');
+const HERO_IMAGE = require('@/assets/motorcycle-hero.png');
 
 export default function HomeScreen() {
   const { t, language } = useTranslation();
+  const Colors = useThemeColors();
+  const s = useMemo(() => getStyles(Colors), [Colors]);
   const { vehicle, workshop, currentKm, isRideActive, rideDistanceKm, bluetoothConnected } =
     useStore();
   const [nextAppt, setNextAppt] = useState<Appointment | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   // Pulsing animation for active ride dot
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const pulseAnim = useRef(new RNAnimated.Value(1)).current;
 
   useEffect(() => {
     if (isRideActive) {
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 0.3, duration: 800, useNativeDriver: true }),
-          Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
+      const pulse = RNAnimated.loop(
+        RNAnimated.sequence([
+          RNAnimated.timing(pulseAnim, { toValue: 0.3, duration: 800, useNativeDriver: true }),
+          RNAnimated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
         ]),
       );
       pulse.start();
@@ -69,6 +79,9 @@ export default function HomeScreen() {
   const lastServiceKm = currentKm - (currentKm % SERVICE_INTERVAL || SERVICE_INTERVAL);
   const nextServiceKm = lastServiceKm + SERVICE_INTERVAL;
   const kmLeft = nextServiceKm - currentKm;
+  const serviceProgress = Math.min(100, Math.round(((currentKm - lastServiceKm) / SERVICE_INTERVAL) * 100));
+  const isServiceUrgent = kmLeft <= 500;
+  const isServiceWarning = kmLeft <= 1500;
 
   const needsCalibration =
     vehicle && (!vehicle.last_calibrated_km || currentKm - vehicle.last_calibrated_km > 500);
@@ -82,314 +95,501 @@ export default function HomeScreen() {
         last_calibrated_at: new Date().toISOString(),
       })
       .eq('id', vehicle.id);
-
-    if (!error) {
-      // Update local state if needed
-      onRefresh();
-    }
+    if (!error) onRefresh();
   }
+
+  const statusText = isRideActive
+    ? t('rideActive')
+    : bluetoothConnected
+      ? t('rideConnected')
+      : vehicle
+        ? 'Parked'
+        : t('noBike');
+
+  const statusColor = isRideActive
+    ? Colors.success
+    : bluetoothConnected
+      ? Colors.blue
+      : Colors.textMuted;
 
   return (
     <ScrollView
       style={s.container}
       contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.blue} />
       }
     >
-      {/* Header */}
-      <View style={s.header}>
-        <Text style={s.headerSub}>MOTOSERV</Text>
-        <Text style={s.headerTitle}>{workshop?.name ?? t('dashboard')}</Text>
-      </View>
+      {/* ─── HERO SECTION ─── */}
+      <Animated.View entering={FadeInDown.duration(700)}>
+        <View style={s.heroSection}>
+          {/* Vehicle name */}
+          <Text style={s.vehicleName}>
+            {vehicle ? `${vehicle.make} ${vehicle.model}` : t('noBike')}
+          </Text>
 
-      {/* Ride status */}
-      {vehicle?.bluetooth_id && (
-        <View style={[s.rideCard, isRideActive && s.rideCardActive]}>
-          <View style={s.rideLeft}>
-            <Animated.View
+          {/* KM + Status */}
+          <View style={s.heroStatsRow}>
+            <View style={s.kmDisplay}>
+              <Text style={s.kmNumber}>{currentKm.toLocaleString(language)}</Text>
+              <Text style={s.kmUnit}>km</Text>
+            </View>
+          </View>
+
+          {/* Status indicator */}
+          <View style={s.statusRow}>
+            <RNAnimated.View
               style={[
-                s.rideDot,
-                isRideActive ? s.rideDotActive : s.rideDotIdle,
+                s.statusDot,
+                { backgroundColor: statusColor },
                 isRideActive && { opacity: pulseAnim },
               ]}
             />
-            <View>
-              <Text style={[s.rideTitle, isRideActive && { color: Colors.success }]}>
-                {isRideActive
-                  ? t('rideActive')
-                  : bluetoothConnected
-                    ? t('rideConnected')
-                    : t('rideMonitoring')}
-              </Text>
-              <Text style={s.rideSub}>
-                {isRideActive
-                  ? `${rideDistanceKm.toFixed(1)} ${t('rideKmDone')}`
-                  : t('rideSearching')}
+            <Text style={[s.statusText, { color: statusColor }]}>{statusText}</Text>
+          </View>
+
+          {/* Motorcycle hero image */}
+          <Image source={HERO_IMAGE} style={s.heroImage} resizeMode="contain" />
+
+          {/* Check status link */}
+          <TouchableOpacity style={s.checkStatusRow} onPress={() => router.push('/modals/km-update')}>
+            <Ionicons name="shield-checkmark-outline" size={14} color={Colors.textMuted} />
+            <Text style={s.checkStatusText}>CHECK STATUS</Text>
+            <Ionicons name="chevron-forward" size={14} color={Colors.textMuted} />
+          </TouchableOpacity>
+          <Text style={s.lastUpdated}>
+            {vehicle?.km_updated_at
+              ? `Updated ${new Date(vehicle.km_updated_at).toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' })}`
+              : ''}
+          </Text>
+        </View>
+      </Animated.View>
+
+      {/* ─── SERVICE PROGRESS ─── */}
+      <Animated.View entering={FadeInUp.duration(600).delay(200)}>
+        <View style={s.serviceSection}>
+          <View style={s.serviceHeader}>
+            <View style={s.serviceLeft}>
+              <Ionicons name="speedometer-outline" size={16} color={Colors.textMuted} />
+              <Text style={s.serviceLabel}>{t('nextService')}</Text>
+            </View>
+            <View style={s.serviceRight}>
+              <Text style={s.serviceHighlight}>~{kmLeft.toLocaleString(language)}</Text>
+              <Text style={s.serviceUnit}>km</Text>
+            </View>
+          </View>
+          <View style={s.progressTrack}>
+            <View
+              style={[
+                s.progressFill,
+                {
+                  width: `${serviceProgress}%`,
+                  backgroundColor: isServiceUrgent
+                    ? Colors.urgent
+                    : isServiceWarning
+                      ? Colors.warning
+                      : Colors.blue,
+                },
+              ]}
+            />
+          </View>
+        </View>
+      </Animated.View>
+
+      {/* ─── QUICK CONTROLS GRID ─── */}
+      <Animated.View entering={FadeInUp.duration(600).delay(300)}>
+        <View style={s.controlsGrid}>
+          <TouchableOpacity style={s.controlItem} onPress={() => router.push('/modals/km-update')}>
+            <View style={s.controlIcon}>
+              <Ionicons name="speedometer" size={22} color={Colors.text} />
+            </View>
+            <Text style={s.controlLabel}>{t('updateKm')?.replace('✏️ ', '')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.controlItem} onPress={() => router.push('/modals/book-appointment')}>
+            <View style={s.controlIcon}>
+              <Ionicons name="calendar" size={22} color={Colors.text} />
+            </View>
+            <Text style={s.controlLabel}>{t('appointments')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.controlItem} onPress={() => router.push('/tabs/parts')}>
+            <View style={s.controlIcon}>
+              <Ionicons name="construct" size={22} color={Colors.text} />
+            </View>
+            <Text style={s.controlLabel}>{t('parts')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={s.controlItem} onPress={() => router.push('/tabs/history')}>
+            <View style={s.controlIcon}>
+              <Ionicons name="time" size={22} color={Colors.text} />
+            </View>
+            <Text style={s.controlLabel}>{t('history')}</Text>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+
+      {/* ─── RIDE ACTIVE BANNER ─── */}
+      {isRideActive && (
+        <Animated.View entering={FadeInUp.duration(500)}>
+          <View style={[s.sectionCard, { borderLeftColor: Colors.success, borderLeftWidth: 3 }]}>
+            <View style={s.sectionCardRow}>
+              <View>
+                <Text style={s.sectionCardTitle}>{t('rideActive')}</Text>
+                <Text style={s.sectionCardSub}>
+                  {rideDistanceKm.toFixed(1)} {t('rideKmDone')}
+                </Text>
+              </View>
+              <AnimatedButton
+                title={t('rideStop')}
+                onPress={() => TrackingEngine.forceStop()}
+                variant="danger"
+                style={{ paddingVertical: 8, paddingHorizontal: 16 }}
+                textStyle={{ fontSize: 11 }}
+              />
+            </View>
+          </View>
+        </Animated.View>
+      )}
+
+      {/* ─── CALIBRATION ALERT ─── */}
+      {needsCalibration && (
+        <Animated.View entering={FadeInUp.duration(500)}>
+          <View style={[s.sectionCard, { borderLeftColor: Colors.blue, borderLeftWidth: 3 }]}>
+            <Text style={s.sectionCardTitle}>{t('checkDashboard')}</Text>
+            <Text style={s.sectionCardSub}>
+              {t('checkDashboardDesc', { km: currentKm.toLocaleString(language) })}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              <AnimatedButton
+                title={t('no')}
+                onPress={() => router.push('/modals/km-update')}
+                variant="secondary"
+                style={{ flex: 1, paddingVertical: 10 }}
+                textStyle={{ fontSize: 12 }}
+              />
+              <AnimatedButton
+                title={t('yes')}
+                onPress={calibrate}
+                style={{ flex: 1, paddingVertical: 10 }}
+                textStyle={{ fontSize: 12 }}
+              />
+            </View>
+          </View>
+        </Animated.View>
+      )}
+
+      {/* ─── SECTIONS LIST ─── */}
+      <Animated.View entering={FadeInUp.duration(600).delay(400)}>
+        {/* Next appointment */}
+        {nextAppt && (
+          <TouchableOpacity
+            style={s.listItem}
+            onPress={() => router.push('/modals/book-appointment')}
+          >
+            <View style={s.listItemLeft}>
+              <Ionicons name="calendar-outline" size={20} color={Colors.textMuted} />
+              <View style={s.listItemContent}>
+                <Text style={s.listItemTitle}>{t('nextAppointment')}</Text>
+                <Text style={s.listItemSub}>
+                  {nextAppt.service_type} ·{' '}
+                  {new Date(nextAppt.scheduled_at).toLocaleDateString(language, {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          </TouchableOpacity>
+        )}
+
+        {/* Vehicle info */}
+        <TouchableOpacity style={s.listItem} onPress={() => router.push('/tabs/profile')}>
+          <View style={s.listItemLeft}>
+            <Ionicons name="bicycle-outline" size={20} color={Colors.textMuted} />
+            <View style={s.listItemContent}>
+              <Text style={s.listItemTitle}>{t('myMotorcycle')}</Text>
+              <Text style={s.listItemSub}>
+                {vehicle ? `${vehicle.year} · VIN: ${vehicle.vin || '—'}` : '—'}
               </Text>
             </View>
           </View>
-          {isRideActive && (
-            <TouchableOpacity style={s.rideStopBtn} onPress={() => TrackingEngine.forceStop()}>
-              <Text style={s.rideStopText}>{t('rideStop')}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
-
-      {/* Calibration Alert */}
-      {needsCalibration && (
-        <View style={s.calibAlert}>
-          <View style={{ flex: 1 }}>
-            <Text style={s.calibTitle}>{t('checkDashboard')}</Text>
-            <Text style={s.calibSub}>
-              {t('checkDashboardDesc', { km: currentKm.toLocaleString(language) })}
-            </Text>
-          </View>
-          <View style={s.calibActions}>
-            <TouchableOpacity style={s.calibBtnNo} onPress={() => router.push('/modals/km-update')}>
-              <Text style={s.calibBtnNoText}>{t('no')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={s.calibBtnYes} onPress={calibrate}>
-              <Text style={s.calibBtnYesText}>{t('yes')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {/* Bike card */}
-      <View style={s.bikeCard}>
-        <View style={s.bikeTop}>
-          <View>
-            <Text style={s.bikeName}>
-              {vehicle ? `${vehicle.make} ${vehicle.model}` : t('noBike')}
-            </Text>
-            <Text style={s.bikeYear}>{vehicle ? `${vehicle.year}` : '—'}</Text>
-            <Text style={s.bikeVin}>VIN: {vehicle?.vin ?? '—'}</Text>
-          </View>
-          <View style={s.activeBadge}>
-            <Text style={s.activeBadgeText}>ACTIV</Text>
-          </View>
-        </View>
-
-        {/* KM stats row */}
-        <View style={s.statsRow}>
-          <View style={s.stat}>
-            <Text style={s.statVal}>{currentKm.toLocaleString(language)}</Text>
-            <Text style={s.statLbl}>{t('kmTotal')}</Text>
-          </View>
-          <View style={s.statDivider} />
-          <View style={s.stat}>
-            <Text style={s.statVal}>{kmLeft.toLocaleString(language)}</Text>
-            <Text style={s.statLbl}>{t('kmToService')}</Text>
-          </View>
-          <View style={s.statDivider} />
-          <View style={s.stat}>
-            <Text style={s.statVal}>{nextServiceKm.toLocaleString(language)}</Text>
-            <Text style={s.statLbl}>{t('nextService')}</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* KM progress bar */}
-      <KmBar
-        currentKm={currentKm}
-        lastServiceKm={lastServiceKm}
-        nextServiceKm={nextServiceKm}
-        onUpdatePress={() => router.push('/modals/km-update')}
-      />
-
-      {/* Next appointment */}
-      {nextAppt ? (
-        <TouchableOpacity
-          style={s.apptCard}
-          onPress={() => router.push('/modals/book-appointment')}
-        >
-          <Text style={s.apptLabel}>{t('nextAppointment')}</Text>
-          <Text style={s.apptTitle}>{nextAppt.service_type}</Text>
-          <Text style={s.apptDate}>
-            {new Date(nextAppt.scheduled_at).toLocaleDateString(language, {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
-            {' · '}
-            {new Date(nextAppt.scheduled_at).toLocaleTimeString(language, {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </Text>
+          <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
         </TouchableOpacity>
-      ) : (
-        <TouchableOpacity style={s.bookBtn} onPress={() => router.push('/modals/book-appointment')}>
-          <Text style={s.bookBtnText}>{t('bookService')}</Text>
-        </TouchableOpacity>
-      )}
 
-      {/* Quick actions */}
-      <Text style={s.sectionTitle}>{t('quickActions')}</Text>
-      <View style={s.quickGrid}>
-        <TouchableOpacity style={s.quickBtn} onPress={() => router.push('/tabs/history')}>
-          <Text style={s.quickBtnTitle}>{t('serviceHistory')}</Text>
-          <Text style={s.quickBtnSub}>{t('serviceHistoryDesc')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={s.quickBtn} onPress={() => router.push('/tabs/parts')}>
-          <Text style={s.quickBtnTitle}>{t('partsStatus')}</Text>
-          <Text style={s.quickBtnSub}>{t('partsStatusDesc')}</Text>
-        </TouchableOpacity>
-      </View>
+        {/* Bluetooth */}
+        {vehicle?.bluetooth_id && (
+          <View style={s.listItem}>
+            <View style={s.listItemLeft}>
+              <Ionicons
+                name={bluetoothConnected ? 'bluetooth' : 'bluetooth-outline'}
+                size={20}
+                color={bluetoothConnected ? Colors.success : Colors.textMuted}
+              />
+              <View style={s.listItemContent}>
+                <Text style={s.listItemTitle}>{t('btAndTracking')}</Text>
+                <Text style={s.listItemSub}>
+                  {bluetoothConnected ? t('rideConnected') : t('btSearchingStatus')}
+                </Text>
+              </View>
+            </View>
+            <View style={[s.statusPill, { backgroundColor: bluetoothConnected ? Colors.successBg : Colors.surfaceElevated }]}>
+              <View style={[s.statusPillDot, { backgroundColor: bluetoothConnected ? Colors.success : Colors.textMuted }]} />
+            </View>
+          </View>
+        )}
+
+        {/* Workshop */}
+        {workshop && (
+          <View style={s.listItem}>
+            <View style={s.listItemLeft}>
+              <Ionicons name="business-outline" size={20} color={Colors.textMuted} />
+              <View style={s.listItemContent}>
+                <Text style={s.listItemTitle}>{t('myWorkshop')}</Text>
+                <Text style={s.listItemSub}>{workshop.name}</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          </View>
+        )}
+      </Animated.View>
     </ScrollView>
   );
 }
 
-const s = StyleSheet.create({
+const getStyles = (Colors: any) => StyleSheet.create({
   container: { backgroundColor: Colors.background, flex: 1 },
   content: { paddingBottom: 40 },
-  header: {
-    backgroundColor: '#111',
-    paddingBottom: Spacing.lg,
-    paddingHorizontal: Spacing.xl,
-    paddingTop: 60,
-  },
-  headerSub: { ...Typography.label, color: Colors.blue, marginBottom: 2 },
-  headerTitle: { ...Typography.h2 },
 
-  // Ride status card
-  rideCard: {
+  // ─── HERO ───
+  heroSection: {
     alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
+    paddingTop: 56,
+    paddingBottom: 8,
+  },
+  vehicleName: {
+    color: Colors.text,
+    fontSize: 15,
+    fontWeight: '600',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginBottom: 12,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  kmDisplay: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+  },
+  kmNumber: {
+    color: Colors.text,
+    fontSize: 42,
+    fontWeight: '300',
+    letterSpacing: -1,
+  },
+  kmUnit: {
+    color: Colors.textMuted,
+    fontSize: 18,
+    fontWeight: '400',
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 16,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusText: {
+    fontSize: 13,
+    fontWeight: '500',
+    textTransform: 'capitalize',
+  },
+  heroImage: {
+    width: width * 0.85,
+    height: width * 0.5,
+    marginVertical: 4,
+  },
+  checkStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  checkStatusText: {
+    color: Colors.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+  lastUpdated: {
+    color: Colors.textMuted,
+    fontSize: 10,
+    marginTop: 4,
+    fontWeight: '500',
+    opacity: 0.6,
+  },
+
+  // ─── SERVICE PROGRESS ───
+  serviceSection: {
+    marginHorizontal: Spacing.xl,
+    marginTop: Spacing.lg,
+    paddingBottom: Spacing.md,
+    borderBottomColor: Colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  serviceHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: Spacing.lg,
-    marginTop: Spacing.lg,
-    padding: Spacing.md,
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  rideCardActive: {
-    backgroundColor: Colors.successBg,
-    borderColor: '#1a5c35',
+  serviceLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  rideLeft: { alignItems: 'center', flexDirection: 'row', flex: 1, gap: 10 },
-  rideDot: { borderRadius: 5, height: 10, width: 10 },
-  rideDotActive: { backgroundColor: Colors.success },
-  rideDotIdle: { backgroundColor: Colors.textMuted },
-  rideTitle: { color: Colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  rideSub: { color: Colors.textMuted, fontSize: 10, marginTop: 1 },
-  rideStopBtn: {
-    backgroundColor: '#3a1f1f',
-    borderColor: '#7f1f1f',
-    borderRadius: Radius.sm,
-    borderWidth: 0.5,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+  serviceLabel: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '500',
   },
-  rideStopText: { color: Colors.urgent, fontSize: 10, fontWeight: '700', letterSpacing: 0.8 },
+  serviceRight: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 3,
+  },
+  serviceHighlight: {
+    color: Colors.text,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  serviceUnit: {
+    color: Colors.textMuted,
+    fontSize: 12,
+    fontWeight: '400',
+  },
+  progressTrack: {
+    height: 4,
+    backgroundColor: Colors.surfaceElevated,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
 
-  bikeCard: {
-    backgroundColor: Colors.surface,
+  // ─── QUICK CONTROLS ───
+  controlsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    paddingVertical: Spacing.xl,
+    marginHorizontal: Spacing.lg,
+    borderBottomColor: Colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  controlItem: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  controlIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: Colors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.border,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
-    margin: Spacing.lg,
+  },
+  controlLabel: {
+    color: Colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '600',
+    textAlign: 'center',
+    maxWidth: 64,
+  },
+
+  // ─── SECTION CARDS (alerts/ride) ───
+  sectionCard: {
+    marginHorizontal: Spacing.lg,
+    marginTop: Spacing.md,
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border,
     padding: Spacing.lg,
   },
-  calibAlert: {
-    alignItems: 'center',
-    backgroundColor: Colors.blueDark,
-    borderColor: Colors.blueBorder,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
+  sectionCardRow: {
     flexDirection: 'row',
-    gap: 12,
-    margin: Spacing.lg,
-    marginBottom: 0,
-    padding: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  calibTitle: { color: Colors.blue, fontSize: 13, fontWeight: '700' },
-  calibSub: { color: '#fff', fontSize: 11, marginTop: 2, opacity: 0.8 },
-  calibActions: { flexDirection: 'row', gap: 8 },
-  calibBtnNo: {
-    borderColor: Colors.blueBorder,
-    borderRadius: 6,
-    borderWidth: 0.5,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  sectionCardTitle: {
+    color: Colors.text,
+    fontSize: 15,
+    fontWeight: '700',
   },
-  calibBtnNoText: { color: Colors.blue, fontSize: 11, fontWeight: '600' },
-  calibBtnYes: {
-    backgroundColor: Colors.blue,
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+  sectionCardSub: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    marginTop: 4,
+    fontWeight: '500',
   },
-  calibBtnYesText: { color: '#fff', fontSize: 11, fontWeight: '600' },
 
-  bikeTop: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.lg },
-  bikeName: { ...Typography.h3 },
-  bikeYear: { color: Colors.blue, fontSize: 11, fontWeight: '500', marginTop: 2 },
-  bikeVin: { color: Colors.textMuted, fontSize: 9, letterSpacing: 1, marginTop: 2 },
-  activeBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: Colors.blueDark,
-    borderColor: Colors.blueBorder,
-    borderRadius: 6,
-    borderWidth: 0.5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  // ─── LIST ITEMS (Tesla-style) ───
+  listItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    paddingHorizontal: Spacing.xl,
+    borderBottomColor: Colors.border,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  activeBadgeText: { color: Colors.blue, fontSize: 9, fontWeight: '700', letterSpacing: 0.8 },
-  statsRow: { alignItems: 'center', flexDirection: 'row' },
-  stat: { alignItems: 'center', flex: 1 },
-  statVal: { color: Colors.text, fontSize: 14, fontWeight: '600' },
-  statLbl: {
-    color: Colors.textMuted,
-    fontSize: 8,
-    letterSpacing: 0.5,
-    marginTop: 2,
-    textAlign: 'center',
+  listItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    flex: 1,
+  },
+  listItemContent: {
+    flex: 1,
+  },
+  listItemTitle: {
+    color: Colors.text,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 0.3,
     textTransform: 'uppercase',
   },
-  statDivider: { backgroundColor: Colors.border, height: 32, width: 0.5 },
-
-  apptCard: {
-    backgroundColor: Colors.blueDark,
-    borderColor: Colors.blueBorder,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
-    marginBottom: Spacing.lg,
-    marginHorizontal: Spacing.lg,
-    padding: Spacing.md,
+  listItemSub: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
+    fontWeight: '500',
   },
-  apptLabel: { ...Typography.label, color: Colors.blue, marginBottom: 4 },
-  apptTitle: { ...Typography.body, fontWeight: '600' },
-  apptDate: { color: Colors.blue, fontSize: 11, marginTop: 3, opacity: 0.8 },
-
-  bookBtn: {
+  statusPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
-    backgroundColor: Colors.blue,
-    borderRadius: Radius.sm,
-    marginBottom: Spacing.lg,
-    marginHorizontal: Spacing.lg,
-    padding: 14,
+    justifyContent: 'center',
   },
-  bookBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-
-  sectionTitle: { ...Typography.label, marginBottom: 10, marginHorizontal: Spacing.lg },
-  quickGrid: {
-    flexDirection: 'row',
-    gap: 10,
-    marginHorizontal: Spacing.lg,
+  statusPillDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
-  quickBtn: {
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    borderWidth: 0.5,
-    flex: 1,
-    padding: Spacing.md,
-  },
-  quickBtnTitle: { color: Colors.text, fontSize: 12, fontWeight: '500' },
-  quickBtnSub: { color: Colors.textMuted, fontSize: 10, marginTop: 3 },
 });
